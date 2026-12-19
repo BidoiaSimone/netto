@@ -2,8 +2,8 @@
  *
  * Built from what already exists, with no tables of its own:
  *   the statements of the year (services/financialStatements.js)   net worth at the start and the end, and how it
- *       changed: what you saved (income − expenses), what the investments did, and the rest (reconciliations,
- *       starting balances); income, expenses, savings rate; investment returns; the stamp duty estimate
+ *       changed: what you saved (income − expenses, reconciliations included), what the investments did, and the rest
+ *       (starting balances); income, expenses, savings rate; investment returns; the stamp duty estimate
  *   the year's transactions                                          top 5 expense categories, the categories that grew
  *       or shrank most against the same dates of the year before, and the best and worst month by savings
  *   the tags (services/tagReport.js)                                 the trips of the year: a trip is a tag with dates
@@ -154,7 +154,7 @@ async function buildYearInReview(year, { today = getTodayAsLocalDate() } = {}) {
     change: convertCentsToEuros(changeInCents),
     from_savings: convertCentsToEuros(savedInCents),
     from_investments: convertCentsToEuros(investmentResultsInCents),
-    other: convertCentsToEuros(changeInCents - savedInCents - investmentResultsInCents), // reconciliations, starting balances
+    other: convertCentsToEuros(changeInCents - savedInCents - investmentResultsInCents), // starting balances of new accounts, trades nobody paid for
   };
 
   const expensesThisYear = selectExpensesByCategory.all(from, to);

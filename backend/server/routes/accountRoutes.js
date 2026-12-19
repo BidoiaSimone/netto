@@ -10,6 +10,7 @@ const { convertEurosToCents, convertCentsToEuros, euroCurrencyFormatter } = requ
 const { getTodayAsLocalDate } = require("../utils/localDates.js");
 const { createHttpError, sendErrorResponse } = require("../utils/httpErrors.js");
 const { validateAccount } = require("../validation/accountValidation.js");
+const { findOrCreateReconciliationCategory } = require("../../db/migrations/024-reconciliations-are-income-and-spending.js");
 
 const router = express.Router();
 
@@ -107,8 +108,9 @@ router.post("/accounts/:id/reopen", function reopenAccount(request, response) {
 });
 
 // Reconcile: you tell it what is really in the account. The difference from the recorded balance
-// is saved as an 'adjustment' transaction; the insert trigger then moves the balance to the
-// counted amount, so the history still adds up.
+// is saved as a transaction marked is_reconciliation (migration 24): less than expected is an expense in
+// "Unrecorded spending" (a One-off category), more is an income in "Unrecorded income", so every total counts it.
+// The insert trigger then moves the balance to the counted amount, so the history still adds up.
 router.post("/accounts/:id/reconcile", function reconcileAccount(request, response) {
   const accountId = Number(request.params.id);
   const countedAmount = convertEurosToCents(request.body?.counted);
@@ -123,10 +125,12 @@ router.post("/accounts/:id/reconcile", function reconcileAccount(request, respon
       const today = getTodayAsLocalDate();
       const difference = countedAmount - account.balance; // integers: exact, no rounding needed
       if (difference !== 0) {
+        const type = difference < 0 ? "expense" : "income";
         db.prepare(`
-          INSERT INTO transactions (from_account_id, to_account_id, type, amount, description, date)
-          VALUES (?, ?, 'adjustment', ?, 'Reconciliation', ?)
-        `).run(difference < 0 ? accountId : null, difference > 0 ? accountId : null, Math.abs(difference), today);
+          INSERT INTO transactions (from_account_id, to_account_id, type, amount, category_id, description, date, is_reconciliation)
+          VALUES (?, ?, ?, ?, ?, 'Reconciliation', ?, 1)
+        `).run(difference < 0 ? accountId : null, difference > 0 ? accountId : null, type, Math.abs(difference),
+               findOrCreateReconciliationCategory(db, type), today);
       }
       db.prepare(`UPDATE accounts SET last_reconciled = ? WHERE id = ?`).run(today, accountId);
       return { difference: convertCentsToEuros(difference) };

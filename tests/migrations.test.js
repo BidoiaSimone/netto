@@ -108,7 +108,7 @@ test("a version 0 database with data migrates to the latest version, keeping ids
     { id: 8, from_account_id: 2, to_account_id: 1, type: "movement", amount: 20000, description: null },
     { id: 12, from_account_id: null, to_account_id: 1, type: "income", amount: 3000, description: "birthday" },
     { id: 13, from_account_id: 2, to_account_id: null, type: "expense", amount: 6099, description: null },
-    { id: 20, from_account_id: null, to_account_id: 1, type: "adjustment", amount: 5, description: "Reconciliation" },
+    { id: 20, from_account_id: null, to_account_id: 1, type: "income", amount: 5, description: "Reconciliation" }, // migration 24
   ]);
 
   // free-text categories became rows with a kind; "Gift" was used both ways, so it got an income twin
@@ -119,6 +119,7 @@ test("a version 0 database with data migrates to the latest version, keeping ids
   assert.deepEqual(categoryOfTransaction(7), { name: "Groceries", kind: "expense" });
   assert.deepEqual(categoryOfTransaction(12), { name: "Gift", kind: "income" });
   assert.deepEqual(categoryOfTransaction(13), { name: "Gift", kind: "expense" });
+  assert.deepEqual(categoryOfTransaction(20), { name: "Unrecorded income", kind: "income" }, "a reconciliation that found more is income");
 
   // the held investment became one opening-position trade dated at the first record; the empty one is gone
   const trades = db.prepare(`SELECT ticker, side, date, shares, amount, account_id FROM investment_trades`).all();
@@ -153,7 +154,8 @@ test("migration 21 gives the categories netto already had their icon and colour,
   runMigrationsQuietly(db);
   assert.equal(allMigrationsInOrder[20].name, "addCategoryIconsAndColors");
   db.exec(`DROP VIEW income_and_spending; ALTER TABLE transactions DROP COLUMN refund_category_id;
-           DROP TABLE savings_goal_incomes; ALTER TABLE categories DROP COLUMN icon; ALTER TABLE categories DROP COLUMN color;`); // and without 22, 23
+           DROP TABLE savings_goal_incomes; ALTER TABLE categories DROP COLUMN icon; ALTER TABLE categories DROP COLUMN color;
+           ALTER TABLE transactions DROP COLUMN is_reconciliation;`); // and without 22, 23, 24
   db.pragma("user_version = 20");
   db.exec(`INSERT INTO categories (name, kind) VALUES ('grocery', 'expense'), ('Gift', 'expense'), ('Gifts received', 'income'),
                                                     ('Medicine', 'income'), ('Books', 'expense')`);

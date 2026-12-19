@@ -28,7 +28,7 @@ const INVESTMENT_TRANSACTION_IS_LOCKED = "This is the cash side of an investment
 
 const deleteGoalLink = db.prepare(`DELETE FROM savings_goal_incomes WHERE transaction_id = ?`);
 
-const selectTransactionById = db.prepare(`SELECT type, from_account_id, to_account_id, date, original_currency, original_market_rate FROM transactions WHERE id = ?`);
+const selectTransactionById = db.prepare(`SELECT type, is_reconciliation, from_account_id, to_account_id, date, original_currency, original_market_rate FROM transactions WHERE id = ?`);
 
 // The market rate to store with a foreign-currency transaction (null for euros, or when Yahoo can't be reached:
 // it is then filled in later by fillMissingMarketRates). An edit that keeps the currency and the date keeps the
@@ -110,9 +110,9 @@ router.post("/transactions", async function addTransaction(request, response) {
 // The update trigger undoes the old version on the account balances and applies the new one,
 // so changing the amount or the accounts keeps every balance right.
 //
-// Reconciliation adjustments are the exception: their amount is the difference between what was
-// recorded and what you counted that day, so changing it (or the account) would silently undo the
-// reconciliation. Only their date, category, description and tags can change; delete one to undo it.
+// Reconciliations are the exception (is_reconciliation, migration 24): their amount is the difference between
+// what was recorded and what you counted that day, so changing it, the account or the type would silently undo
+// the reconciliation. Only their date, category (of the same kind), description and tags can change; delete one to undo it.
 // Tags not sent at all are left as they are; an empty list removes them.
 router.put("/transactions/:id", async function editTransaction(request, response) {
   const transactionId = Number(request.params.id);
@@ -122,8 +122,8 @@ router.put("/transactions/:id", async function editTransaction(request, response
 
   const requestBody = request.body ?? {};
   try {
-    if (existingTransaction.type === "adjustment") {
-      editReconciliationDetails(transactionId, requestBody, response);
+    if (existingTransaction.is_reconciliation || existingTransaction.type === "adjustment") {
+      editReconciliationDetails(transactionId, existingTransaction.type, requestBody, response);
     } else {
       await editWholeTransaction(transactionId, existingTransaction, requestBody, response);
     }
@@ -132,8 +132,8 @@ router.put("/transactions/:id", async function editTransaction(request, response
   }
 });
 
-function editReconciliationDetails(transactionId, requestBody, response) {
-  const { error, details } = validateTransactionDetails(requestBody);
+function editReconciliationDetails(transactionId, type, requestBody, response) {
+  const { error, details } = validateTransactionDetails(requestBody, type); // an expense keeps an expense category
   if (error) return response.status(400).json({ error });
   const { error: tagError, tagSelection } = validateTransactionTags(requestBody);
   if (tagError) return response.status(400).json({ error: tagError });

@@ -27,6 +27,7 @@ const allMigrationsInOrder = [
   require("./021-category-icons-and-colors.js"),
   require("./022-income-linked-to-goals.js"),
   require("./023-refunds-pay-back-a-category.js"),
+  require("./024-reconciliations-are-income-and-spending.js"),
 ];
 
 const LATEST_DATABASE_VERSION = allMigrationsInOrder.length;

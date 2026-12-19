@@ -94,9 +94,10 @@ test("reconciliation: counting more, then less, editing its details, deleting it
   assert.equal(storedBalance(savings), recorded - 500);
   assertEveryBalanceIsRight("reconciling down");
 
-  // only date, category and description of an adjustment can change: an amount sent along is ignored
-  const adjustment = db.prepare(`SELECT id, amount FROM transactions WHERE type = 'adjustment' AND from_account_id = ? ORDER BY id DESC`).get(savings);
-  await call("PUT", `/transactions/${adjustment.id}`, { amount: 999, description: "Counted at the bank", date: "2026-01-31" });
+  // only date, category and description of a reconciliation can change: an amount (or type) sent along is ignored
+  const adjustment = db.prepare(`SELECT id, amount FROM transactions WHERE is_reconciliation = 1 AND from_account_id = ? ORDER BY id DESC`).get(savings);
+  await call("PUT", `/transactions/${adjustment.id}`, { type: "income", amount: 999, description: "Counted at the bank", date: "2026-01-31" });
+  assert.equal(db.prepare(`SELECT type FROM transactions WHERE id = ?`).get(adjustment.id).type, "expense");
   assert.equal(db.prepare(`SELECT amount FROM transactions WHERE id = ?`).get(adjustment.id).amount, adjustment.amount);
   assert.equal(storedBalance(savings), recorded - 500);
   assertEveryBalanceIsRight("editing a reconciliation's details");

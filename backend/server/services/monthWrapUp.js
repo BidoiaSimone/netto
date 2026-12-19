@@ -10,7 +10,7 @@
  * Nothing is shown for a month with no records at all (before you started using netto).
  * The month you started counts only from your first record, and says so (is_partial).
  *
- * Income and expenses only: movements, reconciliations and investment trades are neither (like Insights).
+ * Income and expenses only (reconciliations included, migration 24): movements and investment trades are neither (like Insights).
  * Money in cents here; the route converts.
  */
 
@@ -89,7 +89,8 @@ function buildMonthWrapUp(yearMonth, today) {
   // the days you added something by hand: recurring ones, reconciliations and trades don't count
   const daysWithEntries = db.prepare(`
     SELECT COUNT(DISTINCT date) AS days FROM transactions
-    WHERE date BETWEEN ? AND ? AND recurring_transaction_id IS NULL AND type IN ('expense', 'income', 'movement')
+    WHERE date BETWEEN ? AND ? AND recurring_transaction_id IS NULL AND is_reconciliation = 0
+      AND type IN ('expense', 'income', 'movement')
   `).get(from, to).days;
 
   return {

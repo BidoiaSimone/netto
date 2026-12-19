@@ -74,7 +74,8 @@ function describeExchange(transaction) {
 // icon shows its initial, on a colour picked by its name; no category at all, a grey "?". Movements,
 // reconciliations and trades have a drawing of their own. Pocket's lists only (Classic hides it).
 export function createTransactionIcon(transaction) {
-  const typeIcon = createTypeIcon(transaction.type);
+  // a reconciliation keeps its scales even though it is an expense or income now (migration 24)
+  const typeIcon = createTypeIcon(transaction.is_reconciliation ? "adjustment" : transaction.type);
   if (typeIcon) return typeIcon;
   const category = findCategory(transaction.category_id);
   return category ? createCategoryIcon(category) : createUncategorizedIcon();

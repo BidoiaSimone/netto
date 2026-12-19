@@ -20,6 +20,7 @@ const { convertEurosToCents } = require("../utils/moneyConversion.js");
 const { getTodayAsLocalDate } = require("../utils/localDates.js");
 const { rebuildHoldingFromTrades } = require("./holdingsCalculator.js");
 const { assignCategoryKindsFromUsage } = require("../../db/migrations/008-category-kinds.js");
+const { convertReconciliationAdjustments } = require("../../db/migrations/024-reconciliations-are-income-and-spending.js");
 const { APP_SETTING_DEFINITIONS } = require("../../config/appSettings.js");
 
 const OPENING_POSITION_NOTE = "Opening position (bought before trades were recorded)";
@@ -45,9 +46,9 @@ const insertCategory = db.prepare(`INSERT INTO categories (id, name, kind, spend
 const insertAccount = db.prepare(`INSERT INTO accounts (id, name, kind, opening_balance, balance, open_date, last_reconciled, closed_at)
   VALUES (@id, @name, @kind, @opening_balance, @opening_balance, @open_date, @last_reconciled, @closed_at)`);
 const insertTransaction = db.prepare(`INSERT INTO transactions (id, from_account_id, to_account_id, type, amount, category_id, description, date, recurring_transaction_id,
-    original_currency, original_amount_minor, original_market_rate, refund_category_id)
+    original_currency, original_amount_minor, original_market_rate, refund_category_id, is_reconciliation)
   VALUES (@id, @from_account_id, @to_account_id, @type, @amount, @category_id, @description, @date, @recurring_transaction_id,
-    @original_currency, @original_amount_minor, @original_market_rate, @refund_category_id)`);
+    @original_currency, @original_amount_minor, @original_market_rate, @refund_category_id, @is_reconciliation)`);
 const insertRecurringTransaction = db.prepare(`INSERT INTO recurring_transactions (id, type, amount, from_account_id, to_account_id, category_id, description,
     repeat_unit, repeat_interval, start_date, end_date, posted_count, paused, created_at, original_currency, original_amount_minor)
   VALUES (@id, @type, @amount, @from_account_id, @to_account_id, @category_id, @description,
@@ -86,7 +87,8 @@ function importAccountsAndTransactions(backupData) {
   for (const transaction of backupData.transactions) {
     insertTransaction.run(pickColumns(transaction, ["id", "from_account_id", "to_account_id", "type", "amount", "category_id", "description", "date", "recurring_transaction_id",
       "original_currency", "original_amount_minor", "original_market_rate", // these three from version 14
-      "refund_category_id"])); // from version 23
+      "refund_category_id", // from version 23
+      "is_reconciliation"], { is_reconciliation: 0 })); // from version 24
   }
 }
 
@@ -120,7 +122,7 @@ function importLegacyAccountsAndTransactions(backupData) {
     if (row.category_id === null) row.category_id = findOrCreateCategoryId(transaction.category);
     insertTransaction.run({
       ...row,
-      recurring_transaction_id: null, refund_category_id: null,
+      recurring_transaction_id: null, refund_category_id: null, is_reconciliation: 0,
       original_currency: null, original_amount_minor: null, original_market_rate: null,
       from_account_id: findAccountIdByName(transaction.from_account),
       to_account_id: findAccountIdByName(transaction.to_account),
@@ -237,6 +239,7 @@ const replaceAllDataWithBackup = db.transaction((backupData) => {
   importTargetsAndSettings(backupData);
   importSavingsGoals(backupData);     // after the transactions and categories it points at
   if ((backupData.format_version ?? 0) < 8) assignCategoryKindsFromUsage(db);
+  if ((backupData.format_version ?? 0) < 24) convertReconciliationAdjustments(db); // after the categories exist
 });
 
 // How many rows each table holds after the import, for the confirmation message

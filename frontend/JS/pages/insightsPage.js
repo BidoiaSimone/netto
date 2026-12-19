@@ -1,5 +1,5 @@
 // ---- Insights page: income and spending of the last months, and this month's money by category ----
-// Movements, reconciliation adjustments and investment trades are not income or spending.
+// Movements and investment trades are not income or spending (reconciliations are expenses or incomes, migration 24).
 // (This month: monthProjection.js; Liquidity: liquidityInsights.js; the net worth chart: netWorthHistoryChart.js.)
 // netto light has no projection: its This month is just the month's totals so far (renderThisMonthTotals below).
 

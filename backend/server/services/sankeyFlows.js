@@ -14,7 +14,7 @@
  *
  * "Into investments" is the cash that left your accounts for trades minus what sales paid back into them (the cash
  * side of the trades). Shares recorded without an account ("opening positions") moved no cash and aren't in it.
- * Movements between your own accounts and reconciliations aren't income or spending, so they aren't flows either.
+ * Movements between your own accounts aren't income or spending, so they aren't flows either (reconciliations are: migration 24).
  *
  * Small categories: a category smaller than SMALL_CATEGORY_SHARE of its side's total is put together with the
  * others like it into one "Other" box, when there are at least two of them. Twenty 3-pixel slivers can't be read
