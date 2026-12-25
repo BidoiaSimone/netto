@@ -17,10 +17,10 @@
 const db = require("../../db/databaseConnection.js");
 const { findFirstRecordedDate } = require("../../db/firstRecordedDate.js");
 const { convertEurosToCents } = require("../utils/moneyConversion.js");
+const { INVESTMENT_APPS_KEY } = require("./investmentApps.js");
 const { getTodayAsLocalDate } = require("../utils/localDates.js");
 const { rebuildHoldingFromTrades } = require("./holdingsCalculator.js");
 const { assignCategoryKindsFromUsage } = require("../../db/migrations/008-category-kinds.js");
-const { INVESTMENT_APPS_KEY } = require("./investmentApps.js");
 const { APP_SETTING_DEFINITIONS } = require("../../config/appSettings.js");
 
 const OPENING_POSITION_NOTE = "Opening position (bought before trades were recorded)";
