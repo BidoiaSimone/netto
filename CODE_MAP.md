@@ -52,7 +52,9 @@ backend/
 │   │                                020: the last price of each investment, for when Yahoo doesn't answer,
 │   │                                021: each category's icon and colour, 022: income linked to a goal,
 │   │                                023: a refund pays back an expense category; the view income_and_spending,
-│   │                                read by every total of income and spending, counts it as less spending there)
+│   │                                read by every total of income and spending, counts it as less spending there),
+│   │                                024: a reconciliation is an expense ("Unrecorded spending", One-off) or an income
+│   │                                ("Unrecorded income"), marked is_reconciliation so its amount stays locked)
 │   ├── tools/
 │   │   ├── printDatabaseTables.js   npm run db:print
 │   │   ├── clearDatabase.js         npm run db:clear -- --yes   (deletes everything!)
@@ -418,6 +420,7 @@ tests/
 ├── targetAllocation.test.js            drift, the no-selling split (balanced, far off, too little money, no target), targets API, settings, backups
 ├── categoryTrends.test.js              fewer than 6 months, trips left out, running hot (share AND amount), recurring still due
 ├── reconciliationReminders.test.js     the intervals per kind, never the car or closed accounts, 0 = off
+├── reconciliationsAsSpending.test.js   counting less = One-off expense, more = income; locked details; old ones and old backups converted
 ├── moneyFlowsAndFire.test.js           the Sankey adds up to the income statement (fixed + random periods, spending more than income), FIRE maths and API
 ├── yearInReview.test.js                every total equals Statements for the same year, trips, investments, the year before
 ├── monthWrapUp.test.js                 totals = the month's transactions, shown once until closed, months before any record

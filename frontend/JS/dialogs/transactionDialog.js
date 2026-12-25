@@ -81,7 +81,8 @@ export function updateTransactionFieldsForType() {
   const type = elementById("tx-type").value;
   fillCategoryPicker(elementById("tx-category"), type); // income and expense each have their own categories
   fillRefundCategoryPicker(type === "income");
-  const isReconciliation = type === "adjustment"; // only when editing one: see PUT /transactions/:id
+  // an expense or income that counting an account created (migration 24): only its details can change, see PUT /transactions/:id
+  const isReconciliation = Boolean(transactionBeingEdited?.is_reconciliation) || type === "adjustment";
   const isInvestmentCash = type === "investment"; // the money side of a trade: read-only here, see the Investments page
 
   fromAccountPicker.disabled = type === "income" || isReconciliation;
@@ -219,7 +220,8 @@ async function saveTransaction(event) {
 
 // An expense, income or movement typed in by hand can be put back exactly as it was (POST again, tags included).
 // A reconciliation or one added by a recurring transaction can't (the server makes those), so those still ask first.
-const canBeUndone = (transaction) => ["expense", "income", "movement"].includes(transaction.type) && !transaction.recurring_transaction_id;
+const canBeUndone = (transaction) => ["expense", "income", "movement"].includes(transaction.type)
+  && !transaction.recurring_transaction_id && !transaction.is_reconciliation;
 
 // The deleted transaction as POST /transactions takes it, to add it back
 const toNewTransaction = (transaction) => ({
@@ -235,7 +237,7 @@ const toNewTransaction = (transaction) => ({
 async function deleteTransactionBeingEdited() {
   const transaction = transactionBeingEdited;
   if (!transaction) return;
-  const typeName = t(transaction.type === "adjustment" ? "reconciliation" : transaction.type);
+  const typeName = t(transaction.is_reconciliation || transaction.type === "adjustment" ? "reconciliation" : transaction.type);
   const undoable = canBeUndone(transaction);
   if (!undoable && !confirm(t("Delete this {type} of {amount} from {date}?", { type: typeName, amount: euroFormatter.format(transaction.amount), date: transaction.date }) + "\n\n" + t("The account balances are corrected automatically."))) return;
   let result;

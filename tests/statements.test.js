@@ -129,7 +129,7 @@ test("the bridge steps hold the expected amounts for a known period", async () =
   assert.equal(stepAmount("income"), 2100.5 + 160 + 100);
   const groceriesInDecember = Math.round((87.3 + 11 * 3.17) * 100) / 100;
   assert.equal(toCents(stepAmount("expenses")), -toCents(groceriesInDecember + 151.25 + 50 + 700));
-  assert.equal(stepAmount("reconciliations"), 0);
+  assert.equal(statements.bridge.steps.some((step) => step.key === "reconciliations"), false, "reconciliations are income and expenses now");
   assert.equal(stepAmount("starting_balances"), 0);
   assert.equal(statements.income_statement.total_income, stepAmount("income"));
 });

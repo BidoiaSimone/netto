@@ -62,7 +62,7 @@ function createNetWorthCard(review) {
   return createCard(review.is_year_to_date ? t("Net worth so far") : t("Net worth"), headline, createFigureRows([
     [t("You saved (income − expenses)"), formatSignedWholeEuros(netWorth.from_savings), signClass(netWorth.from_savings)],
     [t("Your investments did"), formatSignedWholeEuros(netWorth.from_investments), signClass(netWorth.from_investments)],
-    ...(Math.abs(netWorth.other) >= 0.5 ? [[t("Other (reconciliations, new accounts)"), formatSignedWholeEuros(netWorth.other), signClass(netWorth.other)]] : []),
+    ...(Math.abs(netWorth.other) >= 0.5 ? [[t("Other (new accounts)"), formatSignedWholeEuros(netWorth.other), signClass(netWorth.other)]] : []),
   ]));
 }
 

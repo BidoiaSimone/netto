@@ -165,7 +165,7 @@ test("editing: tags not sent are kept, a new list replaces them, an empty list r
 });
 
 test("a reconciliation can be tagged too (its details are editable), and deleting a transaction removes its links", async () => {
-  const adjustment = db.prepare(`SELECT id, date FROM transactions WHERE type = 'adjustment'`).get();
+  const adjustment = db.prepare(`SELECT id, date FROM transactions WHERE is_reconciliation = 1`).get();
   await call("PUT", `/transactions/${adjustment.id}`, { date: adjustment.date, description: "Counted", tag_ids: [dataset.tagIds.work] });
   assert.deepEqual(tagNamesOfTransaction(adjustment.id), ["Work"]);
 

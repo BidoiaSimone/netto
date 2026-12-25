@@ -6,11 +6,12 @@
  *                     and on its last day ("closing"), grouped by liquidity class (config/accountKinds.js)
  *   net worth bridge  how the opening net worth became the closing one, step by step:
  *
- *       closing = opening + income − expenses + investment results + reconciliations + starting balances added
+ *       closing = opening + income − expenses + investment results + starting balances added
  *
+ *     income − expenses    reconciliations included: what counting an account found missing is spending in
+ *                          "Unrecorded spending", what it found extra is income (migration 24)
  *     investment results   what the investments' value changed by, minus the money put in (buys) or
  *                          taken out (sells): market moves, with fees included
- *     reconciliations      the differences you found when counting an account
  *     starting balances    money that entered netto without a transaction: a new account's opening
  *                          balance (the car, when it was added), or shares bought without saying
  *                          which account paid (the "opening position" trades)
@@ -106,7 +107,6 @@ function buildIncomeStatement(from, to) {
 // Money effects of the period's transactions, by kind (cents)
 const selectTransactionEffects = db.prepare(`
   SELECT
-    COALESCE(SUM(CASE WHEN type = 'adjustment' THEN (CASE WHEN to_account_id IS NOT NULL THEN amount ELSE -amount END) END), 0) AS reconciliations,
     COALESCE(SUM(CASE WHEN type = 'investment' THEN (CASE WHEN to_account_id IS NOT NULL THEN amount ELSE -amount END) END), 0) AS investmentCash
   FROM transactions WHERE date BETWEEN $from AND $to
 `);
@@ -117,7 +117,7 @@ const selectTradeTotals = db.prepare(`
 `);
 
 function buildBridge({ from, to, accountRows, incomeStatement, investmentsOpening, investmentsClosing, opening, closing }) {
-  const { reconciliations, investmentCash } = selectTransactionEffects.get({ from, to });
+  const { investmentCash } = selectTransactionEffects.get({ from, to });
   const { bought, sold } = selectTradeTotals.get({ from, to });
   const moneyPutIntoInvestments = bought - sold;
 
@@ -132,7 +132,6 @@ function buildBridge({ from, to, accountRows, incomeStatement, investmentsOpenin
     { key: "income", label: "Income", amount: incomeStatement.totalIncome },
     { key: "expenses", label: "Expenses", amount: -incomeStatement.totalExpenses },
     { key: "investment_results", label: "Investment results", amount: investmentsClosing - investmentsOpening - moneyPutIntoInvestments },
-    { key: "reconciliations", label: "Reconciliations", amount: reconciliations },
     { key: "starting_balances", label: "Starting balances added", amount: openingBalancesOfNewAccounts + tradesWithoutPayment },
   ];
   const explained = steps.reduce((sum, step) => sum + step.amount, 0);

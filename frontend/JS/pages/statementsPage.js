@@ -26,7 +26,7 @@ const percentFormatter = new Intl.NumberFormat("it-IT", { style: "percent", maxi
 // Short names for the chart's bars (the table and tooltips use the full ones)
 const SHORT_BRIDGE_LABELS = {
   income: t("Income"), expenses: t("Expenses"), investment_results: t("Investments"),
-  reconciliations: t("Reconciled"), starting_balances: t("Added"),
+  starting_balances: t("Added"),
 };
 
 let selectedPeriod = DEFAULT_PERIOD;
