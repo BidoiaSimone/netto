@@ -108,6 +108,7 @@ backend/
     │   ├── recurrenceSchedule.js    dates of a recurring rule (every N weeks / months / years)
     │   ├── recurringTransactionPoster.js adds the due recurring transactions (at start, after changes, each new day)
     │   ├── holdingValuation.js      holding rows → API shape, + live value
+    │   ├── investmentApps.js        which app each position is held in (a label; one row of app_settings, so no migration)
     │   ├── investmentPriceHistory.js price history for the chart (cached 15 min)
     │   ├── netWorthCalculator.js    accounts + investments at today's prices
     │   ├── netWorthHistory.js       net worth on every day of a period, rebuilt from transactions + trades
@@ -427,6 +428,7 @@ tests/
 ├── savingsGoals.test.js                baseline − spent, overspending, the queue and what's passed on, the purchase left out, API, merging
 ├── goalIncome.test.js                  income linked to a goal: counted on top, passed on above the target, only income, edits, backup
 ├── liquidity.test.js                   /net-worth by_liquidity adds up to net_worth
+├── investmentApps.test.js             the app label of a position: set, change, clear, one spelling per app, trades, backups
 └── homeNetWorthGroups.test.js          Home's liquid + investments + immobilized = net worth, the car only in immobilized, bar = 100%
 ```
 

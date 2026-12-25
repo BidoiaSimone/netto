@@ -11,6 +11,7 @@ const { convertCentsToEuros } = require("../utils/moneyConversion.js");
 const { sendErrorResponse } = require("../utils/httpErrors.js");
 const { validateTrade, findUnknownTickerError } = require("../validation/tradeValidation.js");
 const { rebuildHoldingFromTrades, calculateRealizedGainOfEverySale } = require("../services/holdingsCalculator.js");
+const { validateAppName, saveAppOfTicker } = require("../services/investmentApps.js");
 const { syncCashTransactionOfTrade } = require("../services/tradeCashTransactions.js");
 
 const router = express.Router();
@@ -20,6 +21,11 @@ const selectTradeById = db.prepare(`SELECT * FROM investment_trades WHERE id = ?
 // The price of one share, worked back from the total (fees are added to a buy, taken from a sale)
 const calculatePricePerShare = (tradeRow) =>
   (tradeRow.side === "buy" ? tradeRow.amount - tradeRow.fees : tradeRow.amount + tradeRow.fees) / 100 / tradeRow.shares;
+
+// A trade, new or edited, can also say which app the position is in: that changes the position's label
+// (services/investmentApps.js). "" removes it; left out, the label stays as it is.
+const readAppSentWithTrade = (requestBody) =>
+  requestBody.app === undefined ? { setsApp: false } : { setsApp: true, ...validateAppName(requestBody.app) };
 
 // Every trade, newest first, with the account name, the price of one share and, for sells,
 // the gain realized (worked out by replaying the trades)
@@ -41,6 +47,8 @@ router.get("/investments/trades", function listTrades(request, response) {
 router.post("/investments/trades", async function addTrade(request, response) {
   const { error, trade } = validateTrade(request.body);
   if (error) return response.status(400).json({ error });
+  const { error: appError, setsApp, app } = readAppSentWithTrade(request.body);
+  if (appError) return response.status(400).json({ error: appError });
   const unknownTickerError = await findUnknownTickerError(trade.ticker);
   if (unknownTickerError) return response.status(400).json({ error: unknownTickerError });
 
@@ -52,6 +60,7 @@ router.post("/investments/trades", async function addTrade(request, response) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(trade.ticker, trade.side, trade.date, trade.shares, trade.amount, trade.fees, trade.accountId, cashTransactionId, trade.note);
       rebuildHoldingFromTrades(trade.ticker); // throws (and undoes everything) if e.g. selling more than held
+      if (setsApp) saveAppOfTicker(trade.ticker, app);
       return lastInsertRowid;
     })();
     response.status(201).json({ message: "Trade saved", id: newTradeId });
@@ -69,6 +78,8 @@ router.put("/investments/trades/:id", async function editTrade(request, response
 
   const { error, trade } = validateTrade(request.body, existingTrade.account_id);
   if (error) return response.status(400).json({ error });
+  const { error: appError, setsApp, app } = readAppSentWithTrade(request.body);
+  if (appError) return response.status(400).json({ error: appError });
   if (trade.ticker !== existingTrade.ticker) {
     const unknownTickerError = await findUnknownTickerError(trade.ticker);
     if (unknownTickerError) return response.status(400).json({ error: unknownTickerError });
@@ -84,6 +95,7 @@ router.put("/investments/trades/:id", async function editTrade(request, response
       `).run(trade.ticker, trade.side, trade.date, trade.shares, trade.amount, trade.fees, trade.accountId, cashTransactionId, trade.note, tradeId);
       rebuildHoldingFromTrades(trade.ticker);
       if (existingTrade.ticker !== trade.ticker) rebuildHoldingFromTrades(existingTrade.ticker);
+      if (setsApp) saveAppOfTicker(trade.ticker, app);
     })();
     response.json({ message: "Trade updated", id: tradeId });
   } catch (error) {

@@ -14,6 +14,8 @@ import { t } from "../core/i18n.js";
 let tradeBeingEdited = null; // null for a new trade
 let tradesWaitingToBeRecorded = []; // Investments > Target allocation > "Record these trades": the ones after this one
 
+let wasAppTyped = false; // only an app typed here is sent: the filled-in one is what the position already has
+
 const getSharesHeld = (ticker) => appState.holdings.find((holding) => holding.ticker === ticker)?.shares ?? 0;
 
 // trade: a trade to edit (isEditing = true), or a few fields to start a new one with ({ side, ticker })
@@ -32,6 +34,7 @@ export function openTradeDialog(trade = {}, { isEditing = false } = {}) {
   elementById("trade-date").max = getTodayAsLocalDate();
   elementById("trade-date").value = isEditing ? trade.date : getTodayAsLocalDate();
   selectTradeAccount(trade, isEditing);
+  wasAppTyped = false;
   form.note.value = isEditing ? (trade.note ?? "") : "";
   updateTradeDialogTexts();
   (form.ticker.value ? form.shares : form.ticker).focus();
@@ -51,6 +54,7 @@ function updateTradeDialogTexts() {
   const form = elementById("trade-form");
   const isBuy = elementById("trade-side").value === "buy";
   const ticker = form.ticker.value.trim().toUpperCase();
+  if (!wasAppTyped) form.app.value = appState.holdings.find((holding) => holding.ticker === ticker)?.app ?? "";
   const waitingCount = tradeBeingEdited ? 0 : tradesWaitingToBeRecorded.length;
   elementById("trade-title").textContent = (tradeBeingEdited ? (isBuy ? t("Edit buy") : t("Edit sale")) : isBuy ? t("Buy shares") : t("Sell shares"))
     + (waitingCount ? " " + t("({count} more after this)", { count: waitingCount }) : "");
@@ -83,6 +87,7 @@ function readTradeForm(form) {
     date: formValues.date || null,
     account_id: formValues.account_id ? Number(formValues.account_id) : null,
     note: formValues.note || null,
+    ...(wasAppTyped ? { app: formValues.app } : {}),
   };
 }
 
@@ -136,6 +141,7 @@ async function deleteTradeBeingEdited() {
 
 export function initializeTradeDialog() {
   ["input", "change"].forEach((eventName) => elementById("trade-form").addEventListener(eventName, updateTradeDialogTexts));
+  elementById("trade-app").addEventListener("input", () => { wasAppTyped = true; });
   elementById("trade-new").addEventListener("click", () => openTradeDialog());
   elementById("trade-form").addEventListener("submit", saveTrade);
   elementById("trade-delete").addEventListener("click", deleteTradeBeingEdited);
