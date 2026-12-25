@@ -35,4 +35,6 @@ export function initializeDialogWindows() {
   document.querySelectorAll("dialog").forEach((dialog) => {
     dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }); // click outside
   });
+  // going to another page (the phone's swipe back) closes what was open on this one, or it would stay on top of the other
+  window.addEventListener("hashchange", () => document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close()));
 }
