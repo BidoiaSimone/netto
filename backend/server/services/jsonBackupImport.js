@@ -20,6 +20,7 @@ const { convertEurosToCents } = require("../utils/moneyConversion.js");
 const { getTodayAsLocalDate } = require("../utils/localDates.js");
 const { rebuildHoldingFromTrades } = require("./holdingsCalculator.js");
 const { assignCategoryKindsFromUsage } = require("../../db/migrations/008-category-kinds.js");
+const { INVESTMENT_APPS_KEY } = require("./investmentApps.js");
 const { APP_SETTING_DEFINITIONS } = require("../../config/appSettings.js");
 
 const OPENING_POSITION_NOTE = "Opening position (bought before trades were recorded)";
@@ -201,7 +202,7 @@ function importForecastPlan(backupData) {
 function importTargetsAndSettings(backupData) {
   for (const target of backupData.investment_targets ?? []) insertInvestmentTarget.run(pickColumns(target, ["ticker", "target_basis_points"]));
   for (const setting of backupData.app_settings ?? []) {
-    if (setting.key in APP_SETTING_DEFINITIONS) insertAppSetting.run(pickColumns(setting, ["key", "value"]));
+    if (setting.key in APP_SETTING_DEFINITIONS || setting.key === INVESTMENT_APPS_KEY) insertAppSetting.run(pickColumns(setting, ["key", "value"]));
   }
 }
 

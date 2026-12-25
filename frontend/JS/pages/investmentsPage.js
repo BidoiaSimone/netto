@@ -19,12 +19,21 @@ export async function loadInvestments() {
   fillTableBody("investments-body", holdings, createHoldingRowCells);
   const tradedTickers = [...new Set(appState.trades.map((trade) => trade.ticker))];
   elementById("ticker-list").replaceChildren(...tradedTickers.map((ticker) => new Option(ticker))); // suggestions in the trade dialog
+  const appsInUse = [...new Set(holdings.map((holding) => holding.app).filter(Boolean))].sort();
+  elementById("app-list").replaceChildren(...appsInUse.map((app) => new Option(app)));
   renderInvestmentSummary(holdings);
   loadPriceHistoryIfChanged(holdings);
 }
 
 // A holding whose live price couldn't be fetched has a price_error and no value / gain
 const hasLivePrice = (holding) => !holding.price_error;
+
+// The ticker with the app it's held in under it (set by the App field of its trades)
+function createTickerWithApp(holding) {
+  const cell = createElement("div", "ticker-with-app", holding.ticker);
+  if (holding.app) cell.append(createElement("span", "app-label", holding.app));
+  return cell;
+}
 
 function createHoldingRowCells(holding) {
   const buyAndSellButtons = createElement("div", "row-actions");
@@ -37,7 +46,7 @@ function createHoldingRowCells(holding) {
   const isLive = hasLivePrice(holding);
   const gainColorClass = holding.gain >= 0 ? "pos" : "neg";
   return [
-    holding.ticker,
+    createTickerWithApp(holding),
     shareCountFormatter.format(holding.shares),
     pricePerShareFormatter.format(holding.average_purchase_price),
     euroFormatter.format(holding.amount_invested),

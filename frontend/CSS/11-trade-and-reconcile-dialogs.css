@@ -24,6 +24,11 @@ td .row-actions button { padding: 5px 12px; font-size: 13px; }
 td button.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
 td button.ghost:hover { background: var(--surface-2); color: var(--text); }
 
+/* the app a position is held in: a small label under its ticker */
+.ticker-with-app { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.app-label { max-width: 150px; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--muted);
+             font-size: 12px; font-weight: 600; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+
 /* reconcile confirmation dialog */
 #reconcile-form { display: block; }
 #reconcile-form .hint { margin: 0 0 14px; }

@@ -1086,6 +1086,9 @@
       <input name="date" id="trade-date" type="date"></label>
     <label class="field wide"><span id="trade-account-label">Paid from</span>
       <select name="account_id" id="trade-account"></select></label>
+    <label class="field wide"><span>App</span>
+      <input name="app" id="trade-app" list="app-list" maxlength="30" placeholder="optional" autocomplete="off"></label>
+    <datalist id="app-list"></datalist>
     <label class="field wide"><span>Note</span>
       <input name="note" placeholder="optional"></label>
     <p id="trade-total" class="trade-total"></p>

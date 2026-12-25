@@ -6,6 +6,7 @@
 const express = require("express");
 const db = require("../../db/databaseConnection.js");
 const { normalizeTicker, selectHoldingsStillHeld, convertHoldingRowForApi, addLiveMarketValue } = require("../services/holdingValuation.js");
+const { readAppByTicker } = require("../services/investmentApps.js");
 const { getPriceHistoryOfAllHoldings } = require("../services/investmentPriceHistory.js");
 
 const router = express.Router();
@@ -14,7 +15,9 @@ const router = express.Router();
 // allSettled so one bad ticker doesn't break the whole list: that holding gets a price_error instead.
 router.get("/investments", async function listHoldingsWithLiveValue(request, response) {
   try {
-    const holdings = selectHoldingsStillHeld().map(convertHoldingRowForApi);
+    const appByTicker = readAppByTicker();
+    const holdings = selectHoldingsStillHeld().map(convertHoldingRowForApi)
+      .map((holding) => ({ ...holding, app: appByTicker.get(holding.ticker) ?? null }));
     const exchangeRateCache = new Map();
     const valuations = await Promise.allSettled(holdings.map((holding) => addLiveMarketValue(holding, exchangeRateCache)));
     response.json(valuations.map((valuation, index) =>
@@ -40,7 +43,7 @@ router.get("/investments/:ticker", async function getOneHolding(request, respons
   try {
     const holdingRow = db.prepare(`SELECT * FROM investments WHERE ticker = ?`).get(normalizeTicker(request.params.ticker));
     if (!holdingRow) return response.status(404).json({ error: "Investment not found" });
-    const holding = convertHoldingRowForApi(holdingRow);
+    const holding = { ...convertHoldingRowForApi(holdingRow), app: readAppByTicker().get(holdingRow.ticker) ?? null };
     try {
       response.json(await addLiveMarketValue(holding, new Map()));
     } catch (priceError) {
