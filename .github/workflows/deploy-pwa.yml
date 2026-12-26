@@ -1,11 +1,11 @@
-# Publishes the PWA (npm run pwa:build -> dist/pwa) on GitHub Pages at every push to main.
+# Publishes the PWA (npm run pwa:build -> dist/pwa) on GitHub Pages at every push to mobile-only (the phone app; main is the old full version).
 # One-time setup on GitHub: Settings > Pages > Source: "GitHub Actions", and
 # Settings > Secrets and variables > Actions > Variables: NETTO_PRICE_PROXY_URL = the Cloudflare Worker's address.
 name: Deploy PWA
 
 on:
   push:
-    branches: [main]
+    branches: [mobile-only]
   workflow_dispatch:
 
 permissions:

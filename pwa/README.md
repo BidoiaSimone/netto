@@ -29,4 +29,4 @@ npm run pwa:preview        # build + serve on http://localhost:4173/HTML/Home.ht
 npm run pwa:proxy:deploy   # publish priceProxy/ on Cloudflare (asks to log in the first time)
 ```
 
-Publishing: `.github/workflows/deploy-pwa.yml` builds and deploys to GitHub Pages on every push to `main`.
+Publishing: `.github/workflows/deploy-pwa.yml` builds and deploys to GitHub Pages on every push to `mobile-only`.

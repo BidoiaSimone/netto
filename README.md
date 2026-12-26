@@ -21,7 +21,7 @@ and Settings > Language changes it. It opens and works with no connection; only 
 
 It's a PWA: a web page installed on the home screen. The backend is bundled into a Web Worker, on SQLite compiled to
 WebAssembly, and the database is a file in the browser's private storage. Prices come through a small Cloudflare Worker.
-Every push to `main` publishes it on GitHub Pages: see [pwa/README.md](pwa/README.md).
+Every push to `mobile-only` publishes it on GitHub Pages: see [pwa/README.md](pwa/README.md).
 
 Requires Node.js to build and test (24, like the publishing workflow).
 

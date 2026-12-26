@@ -258,7 +258,7 @@ Italian if it's Italian, English otherwise. Everything is written in English, an
 
 `npm run pwa:build` puts the app in `dist/pwa`: `backend/` is bundled into a Web Worker that runs on SQLite WASM (the
 data is in the browser's private storage, OPFS). Prices come through a Cloudflare Worker (`pwa/priceProxy/`). GitHub Pages
-serves `dist/pwa`, published at every push to `main` (`.github/workflows/deploy-pwa.yml`). See `pwa/README.md`.
+serves `dist/pwa`, published at every push to `mobile-only` (`.github/workflows/deploy-pwa.yml`). See `pwa/README.md`.
 
 ## Tests
 
