@@ -2,7 +2,7 @@
 // A number field (<input type="number">) on an iPhone set to Italian shows a keyboard with "," as the decimal key, and
 // then refuses "12,50" (the field reads as empty): no decimals at all. On phones and tablets every decimal number field
 // becomes a text field with the decimal keyboard, and a "," is turned into "." as it's typed, so the rest of the app
-// still reads "12.50" from it. Fields added later (the goal's baselines, the budgets…) are converted as they appear.
+// still reads "12.50" from it. Fields added later (the budgets…) are converted as they appear.
 // Computers keep the number field (arrows, and their keyboard has a "." anyway). Whole-number fields (days, steps of
 // 1, 5, 10 with the numeric keypad) are left as they are.
 

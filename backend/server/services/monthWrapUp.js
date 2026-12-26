@@ -1,9 +1,9 @@
 /* THE MONTH'S WRAP-UP (a card on Home from the 1st of each month, until you close it)
  *
  * Last month in a few lines: what came in and went out, what you saved, the categories that cost most (against the
- * month before), the biggest single purchase, how the budgets and goals went, and on how many days you added
- * something (the habit netto is there to build). Read from the transactions, the budgets
- * (services/budgetCalculator.js) and the goals (services/savingsGoals.js): no tables of its own.
+ * month before), the biggest single purchase, how the budgets went, and on how many days you added
+ * something (the habit netto is there to build). Read from the transactions and the
+ * budgets (services/budgetCalculator.js): no tables of its own.
  *
  * Shown once: closing it saves the month in the setting month_wrap_up_dismissed (as 202610 for October 2026), so it
  * doesn't come back, on this device or any other. The next one appears on the 1st of the next month.
@@ -17,7 +17,6 @@
 const db = require("../../db/databaseConnection.js");
 const { findFirstRecordedDate } = require("../../db/firstRecordedDate.js");
 const { buildBudgetVsActual } = require("./budgetCalculator.js");
-const { calculateGoalProgress } = require("./savingsGoals.js");
 const { readSetting } = require("./appSettings.js");
 
 const TOP_CATEGORY_COUNT = 3;
@@ -54,7 +53,7 @@ function sumExpensesByCategory(from, to) {
 }
 
 // yearMonth: "2026-10". Null when the month has no recorded days.
-function buildMonthWrapUp(yearMonth, today) {
+function buildMonthWrapUp(yearMonth) {
   const firstRecordedDay = findFirstRecordedDate(db);
   const period = findRecordedDaysOfMonth(yearMonth, firstRecordedDay);
   if (!period) return null;
@@ -81,11 +80,6 @@ function buildMonthWrapUp(yearMonth, today) {
     over: budgetVsActual.rows.filter((row) => row.difference < 0).map((row) => ({ name: row.name, budget: Math.round(row.budget * 100), actual: Math.round(row.actual * 100) })),
   } : null;
 
-  const goals = calculateGoalProgress(today < to ? today : to)
-    .map((goal) => ({ name: goal.name, row: goal.months.find((row) => row.month === yearMonth) }))
-    .filter((goal) => goal.row)
-    .map((goal) => ({ name: goal.name, saved: goal.row.saved + goal.row.carried_in }));
-
   // the days you added something by hand: recurring ones, reconciliations and trades don't count
   const daysWithEntries = db.prepare(`
     SELECT COUNT(DISTINCT date) AS days FROM transactions
@@ -103,25 +97,16 @@ function buildMonthWrapUp(yearMonth, today) {
     top_categories: topCategories,
     biggest_expense: biggestExpense,
     budgets,
-    goals,
     days_with_entries: daysWithEntries,
     days: countDaysBetween(from, to),
   };
-}
-
-// Every month a wrap-up can be looked at again (Settings): from your first record's month to last month, newest first
-function listMonthsWithWrapUps(today) {
-  const firstMonth = findFirstRecordedDate(db).slice(0, 7);
-  const months = [];
-  for (let month = previousMonth(today.slice(0, 7)); month >= firstMonth; month = previousMonth(month)) months.push(month);
-  return months;
 }
 
 // The wrap-up Home should show today: last month's, unless it was closed already or has no records. Null otherwise.
 function findWrapUpToShow(today) {
   const lastMonth = previousMonth(today.slice(0, 7));
   if (readSetting("month_wrap_up_dismissed") >= monthAsNumber(lastMonth)) return null;
-  return buildMonthWrapUp(lastMonth, today);
+  return buildMonthWrapUp(lastMonth);
 }
 
-module.exports = { buildMonthWrapUp, findWrapUpToShow, listMonthsWithWrapUps, monthAsNumber };
+module.exports = { buildMonthWrapUp, findWrapUpToShow, monthAsNumber };

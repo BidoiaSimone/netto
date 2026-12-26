@@ -86,7 +86,7 @@
 .category-icon.small { width: 24px; height: 24px; font-size: 11px; }
 /* no category: a grey "?" */
 :is(.category-icon, .tx-icon).uncategorized { background: color-mix(in srgb, var(--text) 32%, transparent); }
-html:not([data-ui="pocket"]) :is(.category-label, .goal-category-row, .quick-add-button) > .category-icon { display: none; }
+html:not([data-ui="pocket"]) :is(.category-label, .quick-add-button) > .category-icon { display: none; }
 html:not([data-ui="pocket"]) .category-label { display: inline; }
 /* Home's quick add in Pocket: the icon on the left, the name on its own line, the amount and the account under it */
 [data-ui="pocket"] .quick-add-button:has(> .quick-add-icon) { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 10px; }

@@ -1,5 +1,6 @@
 /* FULL JSON BACKUP (Settings > Download backup)
  * Every table as it is stored: money in integer cents, accounts referenced by id.
+ * The goals and the forecast plan are included even though netto no longer has their pages: it's still your data.
  * format_version is the database version (see db/migrations), so the import knows how to read the file.
  */
 

@@ -3,7 +3,7 @@
  *   findLimitsInEffect(month)            every expense category's limit for one month (cents)
  *   buildMonthBudgetProgress(today)      Insights > This month: spent so far vs the limit, and where the month
  *                                        is heading for each budgeted category
- *   buildBudgetVsActual(from, to)        Statements: the budget of any period vs what was really spent
+ *   buildBudgetVsActual(from, to)        the month's wrap-up: the budget of any period vs what was really spent
  *
  * Only expenses count against a budget (recurring ones included: they are normal transactions once added).
  * Spending in a category during a month it had no budget is "unbudgeted", even if it has a budget in other
@@ -155,7 +155,7 @@ function buildMonthBudgetProgress(today) {
   };
 }
 
-// ---------- Statements: budget vs actual ----------
+// ---------- budget vs actual ----------
 
 // For a period from `from` to `to` (YYYY-MM-DD, already checked), each budgeted category's budget, prorated:
 //   budget = Σ over the months of the period: that month's limit × days of it in the period ÷ days in the month

@@ -21,7 +21,7 @@ after(() => stopServer());
 const sum = (sql, ...params) => db.prepare(sql).get(...params).total;
 
 test("the totals are the month's income and expenses; the categories and the month before match the transactions", () => {
-  const wrapUp = buildMonthWrapUp("2026-09", "2026-10-03");
+  const wrapUp = buildMonthWrapUp("2026-09");
   const income = sum(`SELECT SUM(amount) AS total FROM transactions WHERE type = 'income' AND date LIKE '2026-09%'`);
   const expenses = sum(`SELECT SUM(amount) AS total FROM transactions WHERE type = 'expense' AND date LIKE '2026-09%'`);
   assert.equal(wrapUp.income, income);
@@ -40,8 +40,8 @@ test("the totals are the month's income and expenses; the categories and the mon
 });
 
 test("a month before any record has no wrap-up; the first one counts from the first record", () => {
-  assert.equal(buildMonthWrapUp("2024-12", "2026-10-03"), null);
-  const first = buildMonthWrapUp("2025-01", "2026-10-03");
+  assert.equal(buildMonthWrapUp("2024-12"), null);
+  const first = buildMonthWrapUp("2025-01");
   assert.equal(first.expenses_before, null, "nothing to compare with");
 });
 
@@ -60,9 +60,4 @@ test("shown from the 1st until closed, then not again; closing an older month do
   assert.equal(findWrapUpToShow("2026-10-02"), null, "an older month closed again doesn't reopen September");
 
   assert.equal((await callApi("PUT", "/month-wrap-up/dismiss", { month: "September" })).status, 400);
-  assert.equal((await callApi("GET", "/month-wrap-up?month=2099-01")).status, 400, "only past months");
-  assert.equal((await call("GET", "/month-wrap-up?month=2026-09")).wrap_up.month, "2026-09", "a closed one can still be looked at");
-  const months = await call("GET", "/month-wrap-up/months");
-  assert.equal(months.at(-1), "2025-01", "from the first record's month");
-  assert.ok(months[0] < today.slice(0, 7) && months[0] > months[1], "to last month, newest first");
 });

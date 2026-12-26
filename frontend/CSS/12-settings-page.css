@@ -3,8 +3,6 @@
    win over earlier ones when two rules are equally specific, so keep that order when adding files. */
 
 /* ---- settings ---- */
-/* The Mac's backup controls or the PWA's (<html data-runtime="browser">, core/edition.js): each shows only its own */
-html[data-runtime="browser"] .server-only, html:not([data-runtime="browser"]) .browser-only { display: none; }
 /* Restore backup: the label that opens the file picker looks like the other ghost buttons; the input itself is
    invisible but still there (not display: none, which some browsers won't open a picker for) */
 .file-button {

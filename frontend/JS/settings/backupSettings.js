@@ -1,28 +1,22 @@
-// ---- Settings > backups: automatic backup status, open the folder, restore a JSON backup ----
-// (The "Download backup (JSON)" button is a plain link to /export in Home.html.)
-//
-// The PWA (runsWithoutServer) has no Mac and no backups folder: the data is only on this device. "Save backup…"
-// makes the same JSON and hands it to the share sheet, where the iPhone offers Save to Files → iCloud Drive (a web
+// ---- Settings > backups: save a JSON backup from this device, restore one ----
+// The data is only on this device. "Save backup…"
+// makes a JSON file and hands it to the share sheet, where the iPhone offers Save to Files → iCloud Drive (a web
 // page can't choose a folder itself); on Android, or without a share sheet, it's a normal download (Downloads). When it was last saved is kept
 // on this device, and after BACKUP_REMINDER_DAYS without one a reminder offers to save it in one tap.
 
 import { elementById } from "../core/domHelpers.js";
 import { getTodayAsLocalDate } from "../core/formatting.js";
 import { callApi } from "../core/apiClient.js";
-import { isLightEdition, runsWithoutServer } from "../core/edition.js";
 import { callLocalApi } from "../core/localApi.js";
 import { showToast } from "../core/toast.js";
-
-const BACKUPS_FOLDER = isLightEdition ? "backend/db/light-backups" : "backend/db/backups"; // netto light keeps its own (config/projectPaths.js)
 import { showErrorMessage } from "../core/errorBanner.js";
 import { runThenReloadAllData } from "../core/dataRefresh.js";
-import { saveAppSetting } from "../core/appSettings.js";
 import { readStored, writeStored } from "../core/deviceStorage.js";
-import { t, tp, dateLocale } from "../core/i18n.js";
+import { t, dateLocale } from "../core/i18n.js";
 
 const MILLISECONDS_PER_DAY = 864e5;
 const BACKUP_REMINDER_DAYS = 7;
-const LAST_SAVED_KEY = "backupSavedAt";        // localStorage: when "Save backup…" last saved one (the PWA)
+const LAST_SAVED_KEY = "backupSavedAt";        // localStorage: when "Save backup…" last saved one
 const REMINDER_SNOOZED_KEY = "backupReminderSnoozedOn"; // localStorage: the day "Later" was pressed
 let reminderShownThisVisit = false;
 
@@ -35,42 +29,7 @@ function describeBackupDay(savedAt) {
   return savedAt.toLocaleDateString(dateLocale);
 }
 
-// When the last automatic daily backup was made (services/automaticDailyBackups.js on the server)
-export async function loadBackupStatus() {
-  if (runsWithoutServer) return renderBackupStatusOfThisDevice();
-  const backupStatus = await callApi("/backups");
-  renderOffsiteStatus(backupStatus.offsite);
-  const statusLine = elementById("backup-status");
-  statusLine.classList.toggle("neg", Boolean(backupStatus.error));
-  if (backupStatus.error) {
-    statusLine.textContent = t("Automatic backup failed: {reason}", { reason: backupStatus.error });
-    return;
-  }
-  if (!backupStatus.last) {
-    statusLine.textContent = t("Automatic backups: the first one is made shortly after the server starts.");
-    return;
-  }
-  const savedAt = new Date(backupStatus.last.saved_at);
-  const savedTime = savedAt.toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" });
-  statusLine.textContent = t("Automatic backup every day: last one {day} at {time} · the last {keep} are kept in {folder} ({count} now).", { day: describeBackupDay(savedAt), time: savedTime, keep: backupStatus.keep, folder: BACKUPS_FOLDER, count: backupStatus.count });
-}
-
-// The copy in iCloud Drive (on by default): the tick box, and where the copies are
-function renderOffsiteStatus(offsite) {
-  const toggle = elementById("backup-offsite-toggle");
-  const statusLine = elementById("backup-offsite-status");
-  toggle.checked = offsite.enabled;
-  toggle.disabled = !offsite.available;
-  statusLine.classList.toggle("neg", Boolean(offsite.error));
-  if (!offsite.available) statusLine.textContent = t("iCloud Drive isn't on for this Mac (System Settings → your name → iCloud → iCloud Drive), so the backups stay only on this Mac.");
-  else if (offsite.error) statusLine.textContent = t("Copying to iCloud Drive failed: {reason}", { reason: offsite.error });
-  else if (!offsite.enabled) statusLine.textContent = t("Off: the backups are only on this Mac.");
-  else statusLine.textContent = offsite.last
-    ? tp(offsite.count, "{count} copy in iCloud Drive, newest {date}.", "{count} copies in iCloud Drive, newest {date}.", { date: offsite.last.slice(5, 15) })
-    : t("The first copy is made with the next daily backup.");
-}
-
-// Restore a backup made with "Download backup"
+// Restore a backup made with "Save backup…"
 async function restoreBackupFromFile(file) {
   let backupData;
   try {
@@ -79,12 +38,10 @@ async function restoreBackupFromFile(file) {
     return showErrorMessage(t("That file is not valid JSON."));
   }
   const countRows = (listName) => (Array.isArray(backupData[listName]) ? backupData[listName].length : 0);
-  const safetyCopy = runsWithoutServer
-    ? t("The data on this device is replaced and not kept: if you might want it back, cancel and Save backup first.")
-    : t("A copy of the current data is saved first in {folder}.", { folder: BACKUPS_FOLDER });
+  const warning = t("The data on this device is replaced and not kept: if you might want it back, cancel and Save backup first.");
   const confirmation = t("Replace ALL current data with this backup?") + "\n\n"
     + t("{accounts} accounts, {investments} investments, {transactions} transactions.", { accounts: countRows("accounts"), investments: countRows("investments"), transactions: countRows("transactions") })
-    + `\n\n${safetyCopy}`;
+    + `\n\n${warning}`;
   if (!confirm(confirmation)) return;
   runThenReloadAllData(async () => {
     const importedCounts = await callApi("/import", { method: "POST", body: backupData });
@@ -92,11 +49,11 @@ async function restoreBackupFromFile(file) {
   });
 }
 
-// ---- the PWA's backups ----
+// ---- saving one ----
 
 const daysSince = (isoDate) => Math.floor((Date.now() - new Date(isoDate).getTime()) / MILLISECONDS_PER_DAY);
 
-// The same JSON /export answers, as a file named like the Mac's downloads
+// The JSON /export answers, as a file
 async function makeBackupFile() {
   const answer = await callLocalApi("GET", "/export");
   if (answer.status >= 400) throw new Error((answer.body && answer.body.error) || t("Could not make the backup"));
@@ -142,7 +99,7 @@ async function handOverBackupFile(file) {
 function noteBackupSaved(wasSaved) {
   if (!wasSaved) return;
   writeStored(LAST_SAVED_KEY, new Date().toISOString());
-  renderBackupStatusOfThisDevice();
+  showBackupStatus();
 }
 
 async function saveBackupFromThisDevice() {
@@ -154,7 +111,7 @@ async function saveBackupFromThisDevice() {
 }
 
 // Settings: when the last one was saved; and, past BACKUP_REMINDER_DAYS, the reminder (once a visit, not after "Later" today)
-async function renderBackupStatusOfThisDevice() {
+export async function showBackupStatus() {
   const savedAt = readStored(LAST_SAVED_KEY);
   const statusLine = elementById("backup-device-status");
   const isOverdue = !savedAt || daysSince(savedAt) >= BACKUP_REMINDER_DAYS;
@@ -175,24 +132,6 @@ async function renderBackupStatusOfThisDevice() {
 
 export function initializeBackupSettings() {
   elementById("save-backup").addEventListener("click", saveBackupFromThisDevice);
-  elementById("backup-offsite-toggle").addEventListener("change", async (event) => {
-    try {
-      await saveAppSetting("backup_copy_offsite", event.target.checked ? 1 : 0);
-      await loadBackupStatus(); // turning it on makes the first copy right away
-    } catch (error) {
-      showErrorMessage(error.message);
-    }
-  });
-
-  // Opens backend/db/backups in Finder (done by the server, which runs on this Mac)
-  elementById("open-backups").addEventListener("click", async () => {
-    try {
-      await callApi("/backups/open", { method: "POST" });
-    } catch (error) {
-      showErrorMessage(error.message);
-    }
-  });
-
   elementById("importFile").addEventListener("change", async (event) => {
     const file = event.target.files[0];
     event.target.value = ""; // lets you pick the same file again later

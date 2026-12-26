@@ -17,12 +17,7 @@
 .wrap-line { margin: 4px 0; font-size: 14px; display: grid; grid-template-columns: 130px 1fr; gap: 10px; }
 .wrap-label { color: var(--muted); }
 /* Settings > Month wrap-ups */
-.wrap-up-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.wrap-up-picker select { min-width: 180px; }
-#wrap-up-again .wrap-up { margin-top: 4px; }
 
-@media (max-width: 800px) {
-    .wrap-up { padding: 14px 16px; }
-    .wrap-line { grid-template-columns: 1fr; gap: 0; margin: 6px 0; }
-    .wrap-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
-}
+.wrap-up { padding: 14px 16px; }
+.wrap-line { grid-template-columns: 1fr; gap: 0; margin: 6px 0; }
+.wrap-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }

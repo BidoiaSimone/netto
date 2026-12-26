@@ -51,3 +51,7 @@
 .hbar .fill.neg { background: var(--neg); }
 .hbar .fill.share { background: var(--accent-2); opacity: 0.75; }
 .hbar .zero { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); opacity: 0.6; }
+
+/* no live price for a fund: a quiet note, not an error (homePage.js) */
+.price-note { margin: -8px 0 14px; }
+.price-missing { color: var(--warn); }

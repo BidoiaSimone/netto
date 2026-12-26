@@ -15,7 +15,7 @@ const FRONTEND = path.join(__dirname, "../frontend");
 const read = (relativePath) => fs.readFileSync(path.join(FRONTEND, relativePath), "utf8");
 
 // Texts that are the same in both languages and needn't be listed (the app's name, a number, a unit)
-const SAME_IN_EVERY_LANGUAGE = new Set(["netto", "light"]);
+const SAME_IN_EVERY_LANGUAGE = new Set(["netto"]);
 
 let ITALIAN, ITALIAN_PATTERNS, i18n;
 
@@ -96,13 +96,13 @@ const listMissing = (keys) => [...new Set(keys)].filter((key) => !Object.hasOwn(
 
 test("every text of Home.html has its Italian", () => {
   const keys = findKeysInPage(read("HTML/Home.html"));
-  assert.ok(keys.length > 300, `only ${keys.length} texts found: is the page read right?`);
+  assert.ok(keys.length > 200, `only ${keys.length} texts found: is the page read right?`);
   assert.deepEqual(listMissing(keys), [], "add these to frontend/JS/core/italian.js");
 });
 
 test("every t(), tp() and formatCount() of the code has its Italian", () => {
   const keys = listJavaScriptFiles(path.join(FRONTEND, "JS")).flatMap((file) => findKeysInCode(fs.readFileSync(file, "utf8")));
-  assert.ok(keys.length > 500, `only ${keys.length} texts found: is the code read right?`);
+  assert.ok(keys.length > 250, `only ${keys.length} texts found: is the code read right?`);
   assert.deepEqual(listMissing(keys), [], "add these to frontend/JS/core/italian.js");
 });
 
@@ -134,17 +134,12 @@ test("the server's messages: the exact ones, and the ones with a name inside", (
   assert.equal(i18n.translateServerMessage("Cash is closed: reopen it on the Assets page to use it again"),
     "Cash è chiuso: riaprilo nella pagina Conti per usarlo di nuovo");
   assert.equal(i18n.translateServerMessage("Groceries already exists among the expense categories"), "Groceries esiste già tra le categorie di uscita");
-  assert.equal(i18n.translateServerMessage("Other expenses (4 categories)"), "Altre uscite (4 categorie)");
-  assert.equal(i18n.translateServerMessage("Average of the last 4 complete months (July – October)."), "Media degli ultimi 4 mesi completi (luglio – ottobre).");
-  assert.equal(i18n.translateServerMessage("Average of the last complete month (October). Expenses = your budgets + what categories without a budget usually cost."),
-    "Media dell'ultimo mese completo (ottobre). Uscite = i tuoi budget + quanto costano di solito le categorie senza budget.");
   assert.equal(i18n.translateServerMessage("something new the server says"), "something new the server says");
 });
 
 test("every pattern of the server's messages is a whole message, and its Italian uses only its own parts", () => {
   for (const [pattern, italian] of ITALIAN_PATTERNS) {
     assert.ok(pattern.source.startsWith("^") && pattern.source.endsWith("$"), `${pattern} must match a whole message`);
-    if (typeof italian === "function") continue; // it writes the Italian from the parts itself
     const parts = new RegExp(`${pattern.source}|`).exec("").length - 1;
     for (const [, number] of italian.matchAll(/\$(\d)/g)) assert.ok(Number(number) <= parts, `${pattern}: $${number} isn't one of its ${parts} parts`);
   }

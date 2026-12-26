@@ -1,5 +1,5 @@
 /* NET WORTH = what the accounts hold + what the investments are worth at today's prices,
- * also split by liquidity class (see config/accountKinds.js) for the Insights page.
+ * also split by liquidity class (see config/accountKinds.js) for Home's three groups.
  */
 
 const db = require("../../db/databaseConnection.js");

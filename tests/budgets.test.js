@@ -1,7 +1,7 @@
 /* BUDGETS (migration 11, routes/budgetRoutes.js, services/budgetCalculator.js)
  * Monthly limits per expense category, with history. Checked here: splitting a period into (partial) months,
  * setting and changing limits, this month's progress and projection (Insights), and budget vs actual for any
- * period (Statements), prorated by days for partial months. The expected numbers are worked out by hand in the
+ * period (the month's wrap-up), prorated by days for partial months. The expected numbers are worked out by hand in the
  * comments, so a wrong formula can't pass by agreeing with itself.
  */
 
@@ -131,7 +131,7 @@ test("a budgeted category moved to the income list stops counting as a budget", 
   assert.ok(!buildMonthBudgetProgress(getTodayAsLocalDate()).categories.some((category) => category.category_id === categoryId));
 });
 
-// ---------- Statements: budget vs actual ----------
+// ---------- budget vs actual (the month's wrap-up) ----------
 
 const findRow = (budgetVsActual, categoryId) => budgetVsActual.rows.find((row) => row.category_id === categoryId);
 
@@ -184,12 +184,6 @@ test("a leap February counts 29 days", () => {
   db.prepare(`INSERT INTO category_budgets VALUES (?, '2028-01', 30000)`).run(categoryId);
   assert.equal(findRow(buildBudgetVsActual("2028-02-01", "2028-02-14"), categoryId).budget, 144.83);
   db.prepare(`DELETE FROM categories WHERE id = ?`).run(categoryId);
-});
-
-test("GET /statements carries the same budget vs actual, and the bridge still adds up", async () => {
-  const statements = await call("GET", "/statements?from=2026-01-20&to=2026-03-10");
-  assert.deepEqual(statements.budget_vs_actual, buildBudgetVsActual("2026-01-20", "2026-03-10"));
-  assert.ok(statements.bridge.unexplained === 0);
 });
 
 // ---------- Insights: this month ----------

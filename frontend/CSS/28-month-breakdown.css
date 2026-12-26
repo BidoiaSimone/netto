@@ -23,3 +23,8 @@
 
 .card .month-breakdown + small { display: block; margin-top: 8px; font-size: 11px; }
 .card .month-breakdown + small:empty { display: none; }
+
+/* Insights: the cards of This month, and those of an open tag */
+.liq-title { margin-top: 0; }
+.liquidity-cards { margin-bottom: 16px; }
+.liquidity-cards small { display: block; margin-top: 8px; font-size: 12px; letter-spacing: 0; text-transform: none; line-height: 1.4; }

@@ -178,7 +178,7 @@ export function createIconDrawing(icon) {
 
 // The round icon of a category ({ name, icon, color }, e.g. one of appState.categories): its drawing, or its initial
 // when it has none, on its colour. className: "tx-icon" in the transaction lists, "category-icon" elsewhere
-// (with "small" in the lists of Insights, Goals, Recurring and Home's quick add).
+// (with "small" in the lists of Insights, Recurring and Home's quick add).
 export function createCategoryIcon(category, className = "tx-icon") {
   const icon = createElement("span", className);
   icon.setAttribute("aria-hidden", "true");
@@ -205,7 +205,7 @@ export function createTypeIcon(type, className = "tx-icon") {
   return icon;
 }
 
-// A category of appState.categories by id (an id kept offline may be text), or undefined
+// A category of appState.categories by id (an id from a form may be text), or undefined
 export const findCategory = (categoryId) =>
   categoryId == null || categoryId === "" ? undefined : appState.categories.find((category) => category.id === Number(categoryId));
 

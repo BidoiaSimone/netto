@@ -1,7 +1,7 @@
 /* TURNING RECURRING TRANSACTIONS INTO REAL ONES
  * Every date of a rule that has arrived (today included) becomes a normal transaction, dated that day.
  * It runs when the server starts, right after a rule is added or changed, and again as soon as the
- * date changes (checked every minute), so a day the Mac was off is caught up the next time it's on.
+ * date changes (checked every minute), so the days netto wasn't open are caught up the next time it is.
  *
  * A rule is skipped while it is paused, after its end date, or while one of its accounts is closed
  * or gone (getPostingBlocker says why, so the Recurring page can show it).

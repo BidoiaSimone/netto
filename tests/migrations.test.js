@@ -4,7 +4,7 @@
  * one completely empty, one in the very first shape netto ever had (version 0, before migrations existed).
  */
 
-const { TEMPORARY_BACKUPS_DIRECTORY } = require("./helpers/testEnvironment.js"); // first: see that file
+require("./helpers/testEnvironment.js"); // first: see that file
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -12,15 +12,16 @@ const os = require("os");
 const path = require("path");
 const Database = require("better-sqlite3");
 const { runPendingMigrations, LATEST_DATABASE_VERSION } = require("../backend/db/migrations/migrationRunner.js");
+const { useDatabasePool } = require("../backend/db/migrations/copyBeforeMigrating.js");
 const { allMigrationsInOrder } = require("../backend/db/migrations/allMigrationsInOrder.js");
 const { listAllBalanceProblems } = require("./helpers/balanceRule.js");
 
 // The migrations print one line per version; useful in the app, noise in the test output
-function runMigrationsQuietly(db, options) {
+function runMigrationsQuietly(db) {
   const originalLog = console.log;
   console.log = () => {};
   try {
-    runPendingMigrations(db, options);
+    runPendingMigrations(db);
   } finally {
     console.log = originalLog;
   }
@@ -85,7 +86,13 @@ test("a version 0 database with data migrates to the latest version, keeping ids
   const databaseFile = path.join(temporaryFolder, "old.db");
   const db = createVersionZeroDatabaseWithData(databaseFile);
 
-  runMigrationsQuietly(db, { backupDirectory: TEMPORARY_BACKUPS_DIRECTORY });
+  // the copy is one VACUUM INTO statement: noted here instead of run, since its file only exists in the browser's storage
+  const savedCopies = [];
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = (sql) => (sql.startsWith("VACUUM INTO") ? { run: (file) => savedCopies.push(file) } : originalPrepare(sql));
+  useDatabasePool({ getFileNames: () => [], unlink() {} });
+  runMigrationsQuietly(db);
+  useDatabasePool(null);
 
   assert.equal(db.pragma("user_version", { simple: true }), LATEST_DATABASE_VERSION);
   assert.deepEqual(db.pragma("foreign_key_check"), [], "no transaction, trade or rule points to something missing");
@@ -127,9 +134,7 @@ test("a version 0 database with data migrates to the latest version, keeping ids
   assert.deepEqual(db.prepare(`SELECT ticker, shares, amount_invested, realized_gain FROM investments`).all(),
     [{ ticker: "VWCE.MI", shares: 10, amount_invested: 100050, realized_gain: 0 }]);
 
-  // a database that had data was copied first, into the folder given (never into backend/db/backups here)
-  const backupFiles = fs.readdirSync(TEMPORARY_BACKUPS_DIRECTORY).filter((name) => name.startsWith("before-migration-v0-"));
-  assert.equal(backupFiles.length, 1);
+  assert.deepEqual(savedCopies, ["/before-migration.db"], "a database that had data was copied first");
   db.close();
 });
 

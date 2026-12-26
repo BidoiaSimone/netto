@@ -27,9 +27,7 @@
 }
 .quick-add-toast span { flex: 1 1 auto; }
 .quick-add-toast button { padding: 6px 12px; font-size: 13px; white-space: nowrap; }
-@media (max-width: 800px) {
-    .quick-add { grid-template-columns: 1fr 1fr; gap: 8px; }
-}
+.quick-add { grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* "Today: 5,90 € spent · 3 expenses" under the buttons */
 .today-spent { margin: -8px 0 18px; font-size: 14px; color: var(--muted); }
@@ -41,3 +39,8 @@ dialog form .amount-field input { flex: 1 1 0; min-width: 0; }
 .amount-field .amount-operator { flex: none; width: 42px; padding: 9px 0; font-size: 18px; line-height: 1; }
 .amount-result { width: 100%; color: var(--muted); font-size: 12px; }
 .amount-result:empty { display: none; }
+
+/* Today / Yesterday / 2 days ago under the date (transaction dialog) */
+.date-chips { width: 100%; margin-top: -4px; }
+.date-chips button { padding: 5px 10px; font-size: 12px; }
+.date-chips button.active { color: var(--accent-2); border-color: var(--accent); background: rgba(var(--accent-rgb), 0.12); }

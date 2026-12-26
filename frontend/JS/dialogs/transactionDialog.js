@@ -15,15 +15,13 @@ import { elementById, makeTableRowsOpenItems, highlightSelectedChip } from "../c
 // single transactions stay readable with Hide amounts on (see core/formatting.js)
 import { visibleEuroFormatter as euroFormatter, getTodayAsLocalDate, getLocalDateDaysFromToday } from "../core/formatting.js";
 import { callApi } from "../core/apiClient.js";
-import { addTransactionNowOrLater } from "../core/offlineQueue.js";
+import { addTransactionUnlessRepeated } from "../core/addTransaction.js";
 import { loadAllData } from "../core/dataRefresh.js";
 import { addClosedAccountOptionIfMissing } from "../core/accountPickers.js";
 import { fillCategoryPicker } from "../core/categoryPickers.js";
 import { openDialog } from "../app/dialogWindows.js";
 import { appState } from "../core/appState.js";
 import { showToast } from "../core/toast.js";
-import { offerToLinkPurchase } from "../pages/goalsPage.js";
-import { forgetPendingChange } from "../core/pendingChanges.js";
 import { evaluateAmount, isSum } from "../core/amountExpression.js";
 import { renderTransactionCategoryChips, showPickedCategoryChip, initializeTransactionCategoryChips } from "./transactionCategoryChips.js";
 import { setPickedTags, setTagPickerDisabled, refreshTagSuggestions, readPickedTags, initializeTransactionTagPicker } from "./transactionTagPicker.js";
@@ -190,22 +188,17 @@ function readTransactionForm(form) {
   };
 }
 
-// A new transaction with the server out of reach (the phone while the Mac sleeps) is kept on this device and sent
-// later (core/offlineQueue.js). Changing or deleting one needs the server: those just say so.
 async function saveTransaction(event) {
   event.preventDefault();
   const transaction = readTransactionForm(event.target);
-  let added = null;
   try {
     if (transactionBeingEdited) await callApi(`/transactions/${transactionBeingEdited.id}`, { method: "PUT", body: transaction });
     else {
-      added = await addTransactionNowOrLater(transaction, getTodayAsLocalDate());
+      const added = await addTransactionUnlessRepeated(transaction, getTodayAsLocalDate());
       if (added.cancelled) return; // the same one again: you said no
     }
   } catch (error) {
-    elementById("tx-error").textContent = error.isServerUnreachable
-      ? t("Your Mac can't be reached, and this device couldn't keep the change.")
-      : error.message; // shown inside the dialog, which stays open
+    elementById("tx-error").textContent = error.message; // shown inside the dialog, which stays open
     return;
   }
   if (transaction.original_currency) rememberLastCurrency(transaction.original_currency);
@@ -215,7 +208,6 @@ async function saveTransaction(event) {
   hideForeignCurrencyFields();
   elementById("tx-dialog").close();
   loadAllData();
-  if (added?.added) offerToLinkPurchase(added.id, transaction); // a big expense: "Is this the MacBook?" (Goals)
 }
 
 // An expense, income or movement typed in by hand can be put back exactly as it was (POST again, tags included).
@@ -240,21 +232,14 @@ async function deleteTransactionBeingEdited() {
   const typeName = t(transaction.is_reconciliation || transaction.type === "adjustment" ? "reconciliation" : transaction.type);
   const undoable = canBeUndone(transaction);
   if (!undoable && !confirm(t("Delete this {type} of {amount} from {date}?", { type: typeName, amount: euroFormatter.format(transaction.amount), date: transaction.date }) + "\n\n" + t("The account balances are corrected automatically."))) return;
-  let result;
   try {
-    result = await callApi(`/transactions/${transaction.id}`, { method: "DELETE" });
+    await callApi(`/transactions/${transaction.id}`, { method: "DELETE" });
   } catch (error) {
     elementById("tx-error").textContent = error.message;
     return;
   }
   elementById("tx-dialog").close();
-  if (result?.kept) {
-    // the Mac can't be reached: deleted here now, on the Mac when it's back (core/pendingChanges.js); undo = don't send it
-    const name = transaction.description || transaction.category || typeName;
-    showToast(t("{what} deleted: sent when your Mac is back", { what: `${name} ${euroFormatter.format(transaction.amount)}` }), [{
-      label: t("Undo"), onClick: () => { forgetPendingChange(result.change_id); loadAllData(); },
-    }]);
-  } else if (undoable) {
+  if (undoable) {
     const name = transaction.description || transaction.category || typeName;
     showToast(t("{what} deleted", { what: `${name} ${euroFormatter.format(transaction.amount)}` }), [{
       label: t("Undo"),

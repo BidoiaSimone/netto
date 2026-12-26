@@ -4,11 +4,10 @@
  * Tags (migration 10) are saved with the transaction, in the same database transaction: both or neither.
  * A transaction paid in another currency (migration 14) also keeps its foreign amount and that day's market rate;
  * the euro amount stays the real one in every balance and total.
- * An income can be linked to a goal (migration 22, on the Goals page: savingsGoalRoutes.js). Edited into an expense
- * or a movement, it's unlinked: only income goes to a goal.
+ * An income may still be linked to a goal (migration 22; the Goals page is gone, its data is kept). Edited into an
+ * expense, a movement or a refund, it's unlinked: only income goes to a goal.
  * An income can be a refund (migration 23): refund_category_id is the expense category it pays back. Then every
- * total counts it as less spending there, not as income (the view income_and_spending). A refund can't also go
- * to a goal: it already helps the goal by lowering the spending of its category.
+ * total counts it as less spending there, not as income (the view income_and_spending).
  */
 
 const express = require("express");
@@ -66,20 +65,7 @@ router.get("/transactions", function listTransactions(request, response) {
 
 // Tags: tag_ids (existing tags) and new_tag_names (typed in the dialog, created here); both optional.
 // Paid in another currency: original_currency ("JPY") and original_amount (1200), both optional.
-// offline_id: set by the phone for one it kept while the server couldn't be reached (migration 18). The same
-// offline_id sent again adds nothing: the answer is 200 with the id of the one already added.
-const selectOfflineSubmission = db.prepare(`SELECT transaction_id FROM offline_submissions WHERE offline_id = ?`);
-const insertOfflineSubmission = db.prepare(`INSERT INTO offline_submissions (offline_id, transaction_id, received_at) VALUES (?, ?, ?)`);
-const MAXIMUM_OFFLINE_ID_LENGTH = 64;
-
 router.post("/transactions", async function addTransaction(request, response) {
-  const offlineId = request.body?.offline_id ?? null;
-  if (offlineId !== null && (typeof offlineId !== "string" || !offlineId || offlineId.length > MAXIMUM_OFFLINE_ID_LENGTH)) {
-    return response.status(400).json({ error: "offline_id must be a short text" });
-  }
-  const alreadyReceived = offlineId && selectOfflineSubmission.get(offlineId);
-  if (alreadyReceived) return response.status(200).json({ message: "Already received", id: alreadyReceived.transaction_id, already_received: true });
-
   const { error, transaction } = validateTransaction(request.body ?? {});
   if (error) return response.status(400).json({ error });
   const { error: tagError, tagSelection } = validateTransactionTags(request.body ?? {});
@@ -96,7 +82,6 @@ router.post("/transactions", async function addTransaction(request, response) {
              transaction.categoryId, transaction.description, transaction.date,
              transaction.originalCurrency, transaction.originalAmountMinor, marketRate, transaction.refundCategoryId);
       saveTagsOfTransaction(lastInsertRowid, tagSelection);
-      if (offlineId) insertOfflineSubmission.run(offlineId, lastInsertRowid, new Date().toISOString());
       return lastInsertRowid;
     })();
     if (transaction.originalCurrency && marketRate === null) fillMissingMarketRatesInBackground();

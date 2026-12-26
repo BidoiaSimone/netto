@@ -1,8 +1,7 @@
 // ---- Home > quick add: your most frequent transactions as one-tap buttons ----
 // The expenses and incomes you've added most often in the last QUICK_ADD_DAYS days (same type, category, account,
 // amount and description, at least twice) become buttons: "Coffee 0,60 € · Cash". A tap adds that transaction again,
-// dated today, through the same path as the dialog: with the server out of reach it's kept on this device and sent
-// later (core/offlineQueue.js). A line at the bottom then offers Undo, and Change (opens it to fix the amount...).
+// dated today. A line at the bottom then offers Undo, and Change (opens it to fix the amount...).
 // Recurring ones are left out (they add themselves), and so are ones in another currency or on a closed account.
 
 import { elementById, createElement } from "../core/domHelpers.js";
@@ -10,7 +9,7 @@ import { visibleEuroFormatter, getTodayAsLocalDate } from "../core/formatting.js
 import { callApi } from "../core/apiClient.js";
 import { appState, isAccountOpen } from "../core/appState.js";
 import { loadAllData } from "../core/dataRefresh.js";
-import { addTransactionNowOrLater, forgetPendingTransaction, listPendingTransactions } from "../core/offlineQueue.js";
+import { addTransactionUnlessRepeated } from "../core/addTransaction.js";
 import { openTransactionEditor } from "../dialogs/transactionDialog.js";
 import { showToast } from "../core/toast.js";
 import { createTransactionIcon } from "../core/transactionDisplay.js";
@@ -57,7 +56,7 @@ async function addAgain(frequent, button) {
   const what = `${frequent.name} ${sign}${visibleEuroFormatter.format(frequent.transaction.amount)}`;
   let result;
   try {
-    result = await addTransactionNowOrLater(frequent.transaction, getTodayAsLocalDate());
+    result = await addTransactionUnlessRepeated(frequent.transaction, getTodayAsLocalDate());
   } catch (error) {
     showToast(t("Not added: {reason}", { reason: error.message }), []);
     button.disabled = false;
@@ -65,10 +64,6 @@ async function addAgain(frequent, button) {
   }
   button.disabled = false;
   if (result.cancelled) return; // the same one a moment ago, and you said no
-  if (result.kept) {
-    showToast(t("{what}: kept on this device, sent when your Mac is back", { what }), [{ label: t("Undo"), onClick: () => forgetPendingTransaction(result.offlineId) }]);
-    return loadAllData();
-  }
   showToast(t("{what} added", { what }), [
     { label: t("Undo"), onClick: () => callApi(`/transactions/${result.id}`, { method: "DELETE" }).then(loadAllData).catch((error) => showToast(error.message, [])) },
     { label: t("Change"), onClick: () => { const added = appState.transactions.find((transaction) => transaction.id === result.id); if (added) openTransactionEditor(added); } },
@@ -77,14 +72,10 @@ async function addAgain(frequent, button) {
 }
 
 // ---------- "Today: 5,90 € spent" ----------
-// Under the buttons: what you've spent today, the ones still waiting on this device included. A quick check that
-// today's coffee is in; "Nothing added today yet" is the gentle nudge.
-export function renderTodaySpending() {
+// Under the buttons: what you've spent today, a quick check that today's coffee is in; "Nothing added today yet" is the gentle nudge.
+function renderTodaySpending() {
   const today = getTodayAsLocalDate();
-  const expensesToday = [
-    ...appState.transactions.filter((transaction) => transaction.type === "expense" && transaction.date === today),
-    ...listPendingTransactions().map((item) => item.transaction).filter((transaction) => transaction.type === "expense" && transaction.date === today),
-  ];
+  const expensesToday = appState.transactions.filter((transaction) => transaction.type === "expense" && transaction.date === today);
   const line = elementById("today-spent");
   if (!expensesToday.length) {
     line.textContent = t("Nothing added today yet");

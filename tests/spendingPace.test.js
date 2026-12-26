@@ -14,7 +14,6 @@ const { buildFakeDataset, callApiExpectingSuccess } = require("./helpers/fakeDat
 const { allMigrationsInOrder, LATEST_DATABASE_VERSION } = require("../backend/db/migrations/allMigrationsInOrder.js");
 const { runPendingMigrations } = require("../backend/db/migrations/migrationRunner.js");
 const { buildMonthBudgetProgress } = require("../backend/server/services/budgetCalculator.js");
-const { buildCategoryTrends } = require("../backend/server/services/categoryTrends.js");
 
 const db = openTestDatabase();
 let callApi, stopServer, dataset;
@@ -82,10 +81,3 @@ test("budget bars: a daily category is projected at its pace, an occasional one 
   assert.equal(projectedOf(oneOffId), 100);
 });
 
-test("category trends: the same rule", () => {
-  const trends = buildCategoryTrends({ today: TODAY });
-  const projectedOf = (categoryId) => trends.categories.find((category) => category.category_id === categoryId).projected;
-  // trends add the rest of the month at the pace: 100 + 100 ÷ 10 × 20 = 300
-  assert.equal(projectedOf(everydayId), 300);
-  assert.equal(projectedOf(oneOffId), 100);
-});

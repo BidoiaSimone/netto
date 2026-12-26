@@ -1,10 +1,10 @@
 /* THE DATABASE CONNECTION
  * Opens money.db once; every file that needs the database requires this one and shares the connection.
- * Which file that is comes from config/projectPaths.js (the tests point it to an in-memory database).
+ * Which file that is comes from config/databaseFile.js (the tests point it to an in-memory database).
  */
 
 const Database = require("better-sqlite3");
-const { DATABASE_FILE } = require("../config/projectPaths.js");
+const { DATABASE_FILE } = require("../config/databaseFile.js");
 const { runPendingMigrations } = require("./migrations/migrationRunner.js");
 const { findAccountsWithWrongBalance } = require("./balanceIntegrityCheck.js");
 

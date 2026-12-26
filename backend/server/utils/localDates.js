@@ -16,7 +16,4 @@ function parseDateOrDefaultToToday(dateText) {
   return isRealCalendarDate(dateText) ? dateText : null;
 }
 
-// A timestamp safe to use in a file name: 2026-10-14T08-00-05-766Z
-const getTimestampForFileName = () => new Date().toISOString().replace(/[:.]/g, "-");
-
-module.exports = { getTodayAsLocalDate, isRealCalendarDate, parseDateOrDefaultToToday, getTimestampForFileName };
+module.exports = { getTodayAsLocalDate, isRealCalendarDate, parseDateOrDefaultToToday };

@@ -1,18 +1,12 @@
 // ---- sidebar navigation (hash routing: #home, #assets, ...) ----
 // Every page is a <section data-page="..."> in Home.html; only the one in the URL's #hash is shown.
-// netto light (core/edition.js) has fewer pages: one it leaves out (class="full-only") opens Home instead.
-// So does a page the phone leaves out (class="desktop-only", core/phoneFeatures.js), while the screen is narrow.
 
-import { isLeftOutOfThisEdition } from "../core/edition.js";
-import { isLeftOutOnThisScreen, onScreenSizeChange } from "../core/phoneFeatures.js";
-
-const pageSections = [...document.querySelectorAll("[data-page]")].filter((section) => !isLeftOutOfThisEdition(section));
+const pageSections = [...document.querySelectorAll("[data-page]")];
 const DEFAULT_PAGE = "home";
 
 export function showPageFromUrl() {
   const requestedPage = location.hash.slice(1);
-  const availableSections = pageSections.filter((section) => !isLeftOutOnThisScreen(section));
-  const pageToShow = availableSections.some((section) => section.dataset.page === requestedPage) ? requestedPage : DEFAULT_PAGE;
+  const pageToShow = pageSections.some((section) => section.dataset.page === requestedPage) ? requestedPage : DEFAULT_PAGE;
   pageSections.forEach((section) => { section.hidden = section.dataset.page !== pageToShow; });
   // a page that sits under another one (<section data-under="...">: Recurring under Transactions, Categories under
   // Insights) keeps that page's tab lit in Pocket's tab bar on the phone, where it has no tab of its own
@@ -38,6 +32,4 @@ function scrollActiveLinkIntoView() {
 
 export function initializePageNavigation() {
   window.addEventListener("hashchange", showPageFromUrl);
-  onScreenSizeChange(showPageFromUrl);                          // a page the phone leaves out goes back to Home
-  window.addEventListener("netto:phone-features", showPageFromUrl);
 }

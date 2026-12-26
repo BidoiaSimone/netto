@@ -8,7 +8,7 @@
 //
 // Hiding again by itself: with amounts shown, netto hides them after AUTO_HIDE minutes without a tap, click, key or
 // scroll (Settings > Hide again after, per device: off, 2, 10 or 30; 10 by default). Meant for the app left open on
-// the phone or the Mac: put away with amounts showing, it opens later with them hidden. A phone suspends a page in the
+// the phone: put away with amounts showing, it opens later with them hidden. A phone suspends a page in the
 // background, so its timers don't run there: the time is checked again the moment the app comes back to the front,
 // and the stars are put in before anything else happens.
 
@@ -75,7 +75,7 @@ function initializeAutoHide() {
     window.addEventListener(eventName, noteActivity, { passive: true, capture: true });
   }
   setInterval(hideAmountsIfIdleTooLong, AUTO_HIDE_CHECK_EVERY_MILLISECONDS);
-  // back to the front after a while (phone app switcher, another Mac window): check before anything else.
+  // back to the front after a while (the app switcher): check before anything else.
   // pageshow: Safari may restore a page from its memory without a visibility change
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") hideAmountsIfIdleTooLong(); });
   window.addEventListener("pageshow", hideAmountsIfIdleTooLong);

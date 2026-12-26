@@ -5,7 +5,6 @@ import { elementById, createElement, fillTableBody, createTypeBadge } from "../c
 import { visibleEuroFormatter as euroFormatter, getTodayAsLocalDate, getLocalDateDaysFromToday } from "../core/formatting.js";
 import { callApi } from "../core/apiClient.js";
 import { appState } from "../core/appState.js";
-import { applyPendingTransactionChanges } from "../core/pendingChanges.js";
 import { createSignedAmountCell, createDescriptionCell, createTransactionIcon, describeDay, describeMovementRoute, asIncomeOrSpending } from "../core/transactionDisplay.js";
 import { renderLatestTransactions } from "./homePage.js";
 import { renderQuickAdd } from "./quickAdd.js";
@@ -18,7 +17,7 @@ import { t } from "../core/i18n.js";
 const UNTAGGED_FILTER_VALUE = "__none"; // the "No tags" choice of the tag filter
 
 export async function loadTransactions() {
-  appState.transactions = applyPendingTransactionChanges(await callApi("/transactions")); // edits / deletions not sent yet included
+  appState.transactions = await callApi("/transactions");
   renderTransactionsPage();
   renderLatestTransactions();
   renderQuickAdd(); // Home's one-tap buttons come from the transactions

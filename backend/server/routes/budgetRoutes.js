@@ -1,6 +1,5 @@
 /* BUDGETS: set an expense category's monthly limit, and this month's progress (Insights).
- * The maths is in services/budgetCalculator.js; Statements get their "Budget vs actual" from
- * services/financialStatements.js, for the same period as the rest of the page.
+ * The maths is in services/budgetCalculator.js.
  */
 
 const express = require("express");

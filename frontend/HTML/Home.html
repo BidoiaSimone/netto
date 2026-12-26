@@ -7,15 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>netto</title>
   <link rel="icon" href="../Images/logo/netto-app-icon.svg">
-  <!-- standalone app (Safari "Add to Dock"): name, Dock icon and window color -->
+  <!-- the installed app: name, icon and window colour -->
   <link rel="manifest" href="/Images/icons/site.webmanifest">
   <link rel="apple-touch-icon" href="/Images/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="netto">
   <meta name="theme-color" content="#0a0f0c">
   <!-- applies the saved theme, colour and layout before anything is drawn (a light theme never flashes dark first) -->
   <script src="../JS/themeBeforeFirstPaint.js"></script>
-  <!-- full netto or netto light: sets <html data-edition>, before the stylesheets (backend/config/edition.js) -->
-  <script src="/edition.js"></script>
   <!-- styles, split by topic; the order matters (later files win), see the comment at the top of each -->
   <link rel="stylesheet" href="../CSS/01-theme-colors.css">
   <link rel="stylesheet" href="../CSS/02-page-layout.css">
@@ -28,40 +26,28 @@
   <link rel="stylesheet" href="../CSS/10-editable-rows-and-accounts.css">
   <link rel="stylesheet" href="../CSS/11-trade-and-reconcile-dialogs.css">
   <link rel="stylesheet" href="../CSS/12-settings-page.css">
-  <link rel="stylesheet" href="../CSS/13-net-worth-chart.css">
   <link rel="stylesheet" href="../CSS/14-recurring-page.css">
-  <link rel="stylesheet" href="../CSS/15-liquidity-insights.css">
-  <link rel="stylesheet" href="../CSS/16-statements-page.css">
   <link rel="stylesheet" href="../CSS/17-tags.css">
   <link rel="stylesheet" href="../CSS/18-budgets.css">
-  <link rel="stylesheet" href="../CSS/19-returns-and-taxes.css">
-  <link rel="stylesheet" href="../CSS/20-forecast-page.css">
   <link rel="stylesheet" href="../CSS/21-home-net-worth-groups.css">
   <link rel="stylesheet" href="../CSS/23-foreign-currency.css">
   <link rel="stylesheet" href="../CSS/24-target-allocation.css">
-  <link rel="stylesheet" href="../CSS/25-trends-and-reminders.css">
-  <link rel="stylesheet" href="../CSS/26-money-flows-and-fire.css">
-  <link rel="stylesheet" href="../CSS/27-year-in-review.css">
+  <link rel="stylesheet" href="../CSS/25-reminders.css">
   <link rel="stylesheet" href="../CSS/28-month-breakdown.css">
-  <link rel="stylesheet" href="../CSS/29-goals.css">
-  <link rel="stylesheet" href="../CSS/30-offline.css">
   <link rel="stylesheet" href="../CSS/31-phone.css">
   <link rel="stylesheet" href="../CSS/32-quick-add.css">
   <link rel="stylesheet" href="../CSS/33-month-wrap-up.css">
-  <link rel="stylesheet" href="../CSS/35-light-edition.css">
   <link rel="stylesheet" href="../CSS/37-ui-pocket.css">
 </head>
 <body>
 
-<!-- phones only (31-phone.css): the bar at the top, with the menu button, the page's name and Hide amounts.
-     The sidebar becomes a menu that slides in from the left: JS/app/phoneMenu.js -->
+<!-- the bar at the top (31-phone.css), with the menu button, the page's name and Hide amounts.
+     #sidebar is the menu that slides in from the left (Classic) or the tab bar (Pocket): JS/app/phoneMenu.js -->
 <header id="phone-bar">
   <button type="button" id="phone-menu-button" class="ghost" aria-label="Menu" aria-controls="sidebar" aria-expanded="false">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
   <button type="button" id="phone-page-title" title="Tap to reload">Home</button>
-  <!-- transactions kept on this device, waiting to be sent (JS/app/offlineStatus.js) -->
-  <button type="button" id="phone-pending-badge" class="ghost" hidden></button>
   <!-- Pocket only (37-ui-pocket.css): Settings up here, out of the tab bar -->
   <a href="#settings" id="phone-settings-button" class="phone-bar-link" aria-label="Settings">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -81,12 +67,7 @@
   <div class="brand">
     <img class="logo-dark" src="../Images/logo/netto-logo-dark-bg.svg" alt="netto" width="100">
     <img class="logo-light" src="../Images/logo/netto-logo-light-bg.svg" alt="netto" width="100">
-    <span class="edition-badge light-only">light</span>
   </div>
-  <!-- group names: only Pocket on a computer shows them (37-ui-pocket.css), and puts the links under them -->
-  <span class="nav-group nav-group-everyday" aria-hidden="true">Every day</span>
-  <span class="nav-group nav-group-planning full-only" aria-hidden="true">Planning</span>
-  <span class="nav-group nav-group-review desktop-only" aria-hidden="true">Looking back</span>
   <a href="#home">Home</a>
   <a href="#assets">Assets</a>
   <a href="#transactions">Transactions</a>
@@ -94,30 +75,24 @@
   <a href="#categories">Categories</a>
   <a href="#investments">Investments</a>
   <a href="#insights">Insights</a>
-  <a href="#goals" class="full-only desktop-only">Goals</a>
-  <a href="#statements" class="full-only desktop-only">Statements</a>
-  <a href="#forecast" class="full-only desktop-only">Forecast</a>
-  <a href="#year" class="full-only desktop-only">Year in review</a>
   <a href="#settings">Settings</a>
   <div id="side-networth">Net worth<strong id="net-worth-value">…</strong>
-    <label class="switch" title="Hide amounts (P)"><input type="checkbox" id="privacy-toggle"><i></i>Hide amounts <kbd>P</kbd></label>
+    <label class="switch" title="Hide amounts"><input type="checkbox" id="privacy-toggle"><i></i>Hide amounts</label>
   </div>
 </nav>
 
 <main>
   <p id="error" role="alert"></p>
-  <!-- the PWA, when this browser won't keep its database (JS/core/localApi.js) -->
+  <!-- when this browser won't keep its database (JS/core/localApi.js) -->
   <p id="storage-warning" role="alert" hidden></p>
-  <!-- filled by JS/app/offlineStatus.js -->
-  <div id="offline-bar" class="offline-bar" role="status" hidden></div>
 
   <section data-page="home">
     <div class="page-head">
       <h2>Home</h2>
-      <button type="button" class="add-btn" data-open="tx-dialog">+ Add transaction <kbd>N</kbd></button>
+      <button type="button" class="add-btn" data-open="tx-dialog">+ Add transaction</button>
     </div>
-    <!-- last month in a few lines, from the 1st until closed: JS/pages/monthWrapUp.js. Also on the phone: it comes once a month -->
-    <div id="month-wrap-up" class="full-only"></div>
+    <!-- last month in a few lines, from the 1st until closed: JS/pages/monthWrapUp.js -->
+    <div id="month-wrap-up"></div>
     <!-- your most frequent transactions, one tap to add again: JS/pages/quickAdd.js -->
     <div id="quick-add" class="quick-add" hidden></div>
     <p id="today-spent" class="today-spent"></p>
@@ -133,7 +108,7 @@
       <small><i class="dot home-liquid"></i>Liquid <i class="dot home-investments"></i>Investments <i class="dot home-immobilized"></i>Immobilized</small>
     </div>
     <!-- accounts due to be counted again: JS/pages/reconciliationReminders.js -->
-    <div id="home-reminders" class="home-reminders full-only" hidden></div>
+    <div id="home-reminders" class="home-reminders" hidden></div>
     <h3>Latest transactions</h3>
     <table class="recent-table">
       <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Description</th></tr></thead>
@@ -146,7 +121,6 @@
       <h2>Assets</h2>
       <button type="button" class="add-btn assets-add" data-open="account-dialog">+ Add account or asset</button>
     </div>
-    <!-- two columns: the pie stays still on the left, only the list on the right scrolls -->
     <div class="assets-split">
       <div class="assets-side">
         <aside class="panel assets-chart">
@@ -172,13 +146,13 @@
   <section data-page="transactions">
     <div class="page-head">
       <h2>Transactions</h2>
-      <button type="button" class="add-btn" data-open="tx-dialog">+ Add transaction <kbd>N</kbd></button>
+      <button type="button" class="add-btn" data-open="tx-dialog">+ Add transaction</button>
     </div>
-    <!-- Pocket on the phone: the tab bar has room for five, so Recurring sits under Transactions (37-ui-pocket.css) -->
+    <!-- Pocket: the tab bar has room for five, so Recurring sits under Transactions (37-ui-pocket.css) -->
     <nav class="page-switch" aria-label="Transactions or recurring"><a href="#transactions">Transactions</a><a href="#recurring">Recurring</a></nav>
     <div class="filters">
       <input id="f-search" type="search" placeholder="Search description, category or tag">
-      <button type="button" id="f-more" class="ghost phone-only" aria-expanded="false">Filters</button>
+      <button type="button" id="f-more" class="ghost" aria-expanded="false">Filters</button>
       <select id="account-select"><option value="">All accounts</option></select>
       <select id="f-type">
         <option value="">All types</option><option value="income" data-i18n="Income (type)">Income</option><option value="expense" data-i18n="Expense (type)">Expense</option>
@@ -231,10 +205,10 @@
           <button>Add</button>
         </form>
         <table class="expense-categories-table">
-          <thead><tr><th>Name</th><th class="full-only">Budget / month</th><th class="full-only" title="How the month projections on Insights treat it">Type</th><th>Used by</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Budget / month</th><th title="How the month projections on Insights treat it">Type</th><th>Used by</th><th></th></tr></thead>
           <tbody id="expense-categories-body"></tbody>
         </table>
-        <p id="budgets-total" class="budgets-total full-only"></p>
+        <p id="budgets-total" class="budgets-total"></p>
       </div>
       <div class="categories-list">
         <h3>Income categories</h3>
@@ -310,8 +284,8 @@
     </div>
 
     <!-- filled by JS/pages/targetAllocation.js (migration 15) -->
-    <h3 class="full-only">Target allocation</h3>
-    <div class="panel allocation-panel full-only">
+    <h3>Target allocation</h3>
+    <div class="panel allocation-panel">
       <div class="table-scroll">
         <table class="allocation-table">
           <thead><tr><th>Fund</th><th>Value</th><th>Now</th><th>Target</th><th>Drift</th><th>Drift (€)</th></tr></thead>
@@ -358,17 +332,10 @@
 
   <section data-page="insights">
     <div class="page-head"><h2>Insights</h2></div>
-    <!-- Pocket on the phone: Categories (with budgets and tags) sits under Insights, like Recurring under Transactions -->
+    <!-- Pocket: Categories (with budgets and tags) sits under Insights, like Recurring under Transactions -->
     <nav class="page-switch" aria-label="Insights or categories"><a href="#insights">Insights</a><a href="#categories">Categories</a></nav>
     <!-- filled by JS/pages/monthProjection.js -->
     <h3 class="liq-title">This month</h3>
-    <!-- netto light: the month's totals so far, no projection (JS/pages/insightsPage.js) -->
-    <div class="cards liquidity-cards light-only">
-      <div class="card">Income<strong id="light-month-income">…</strong><small id="light-month-income-detail"></small></div>
-      <div class="card">Spent<strong id="light-month-spent">…</strong><small id="light-month-spent-detail"></small></div>
-      <div class="card">Saved<strong id="light-month-saved">…</strong><small id="light-month-saved-detail"></small></div>
-    </div>
-    <div class="full-only">
     <div class="cards liquidity-cards">
       <div class="card">Spent so far<strong id="month-spent">…</strong><div id="month-spent-breakdown" class="month-breakdown"></div><small id="month-spent-detail"></small></div>
       <div class="card">Projected spending<strong id="month-projected-spending">…</strong><div id="month-projected-spending-breakdown" class="month-breakdown"></div><small id="month-projected-spending-detail"></small></div>
@@ -383,80 +350,13 @@
       <p class="hint small">Solid = spent so far, lighter = where the month is heading (same projection as the cards above).
         Amber from 80% of the limit, red above it.</p>
     </div>
-    </div>
-    <!-- filled by JS/pages/liquidityInsights.js -->
-    <div class="full-only desktop-only">
-    <h3>Liquidity</h3>
-    <div class="cards liquidity-cards">
-      <div class="card">Invested vs liquid<strong id="liq-invested-share">…</strong><small id="liq-invested-detail"></small></div>
-      <div class="card">Liquid net worth<strong id="liq-net-worth">…</strong><small id="liq-net-worth-detail"></small></div>
-      <div class="card">Emergency fund<strong id="liq-months">…</strong><small id="liq-months-detail"></small></div>
-    </div>
-    <div class="panel liquidity-panel">
-      <div class="bar liquidity-bar" id="liq-bar"></div>
-      <table>
-        <thead><tr><th>Class</th><th>What's in it</th><th>Value</th><th>Of net worth</th></tr></thead>
-        <tbody id="liq-body"></tbody>
-      </table>
-      <p class="hint small">From most to least liquid. "Invested vs liquid" compares investments with cash &amp; cash equivalents only.
-        Personal-use assets (like a car) count in your net worth at the value you gave them, but only become money once sold.</p>
-      <p id="liq-note" class="hint small"></p>
-    </div>
-    </div>
-    <div class="desktop-only">
-    <div class="chart-head nw-head">
-      <h3>Net worth over time</h3>
-      <div class="chips" id="nw-range">
-        <button type="button" class="ghost" data-value="1m">1M</button>
-        <button type="button" class="ghost" data-value="6m">6M</button>
-        <button type="button" class="ghost" data-value="1y">1Y</button>
-        <button type="button" class="ghost" data-value="all">All</button>
-      </div>
-    </div>
-    <div class="panel">
-      <p class="chart-sub" id="nw-summary"></p>
-      <div id="nw-chart" class="line-chart stacked-area-chart"></div>
-      <p class="chart-legend"><i class="swatch accounts"></i>Accounts <i class="swatch investments"></i>Investments <i class="swatch total"></i>Net worth</p>
-      <p class="hint small">Rebuilt from your transactions and trades: accounts at what they held each day, investments at that day's market price.</p>
-      <p id="nw-note" class="hint small"></p>
-    </div>
-    <h3>Last months</h3>
-    <table>
-      <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Saved</th><th>Savings rate</th></tr></thead>
-      <tbody id="months-body"></tbody>
-    </table>
-    </div>
 
-    <!-- filled by JS/pages/categoryTrends.js -->
-    <div class="full-only desktop-only">
-    <div class="chart-head trends-head">
-      <h3>Category trends</h3>
-      <label class="trends-toggle hint small"><input type="checkbox" id="trends-exclude-trips"> Leave trips out of the usual</label>
-    </div>
-    <div class="panel trends-panel">
-      <p id="trends-summary" class="chart-sub"></p>
-      <div class="table-scroll" id="trends-table-box">
-        <table class="trends-table">
-          <thead><tr><th>Category</th><th>So far</th><th>Heading to</th><th>Last month</th><th>Usual</th><th>vs usual</th><th>Last 12 months</th></tr></thead>
-          <tbody id="trends-body"></tbody>
-        </table>
-      </div>
-      <p id="trends-empty" class="chart-empty" hidden>No expenses in the last 12 months yet.</p>
-    </div>
-    </div>
     <div class="insights-columns">
       <div>
         <h3>Spending by category (this month)</h3>
         <table>
           <thead><tr><th>Category</th><th>Spent</th></tr></thead>
           <tbody id="cats-body"></tbody>
-        </table>
-      </div>
-      <div class="desktop-only">
-        <h3>Income by category (this month)</h3>
-        <table>
-          <thead><tr><th>Category</th><th>Received</th></tr></thead>
-          <tbody id="income-cats-body"></tbody>
         </table>
       </div>
     </div>
@@ -494,254 +394,9 @@
     </div>
   </section>
 
-  <!-- filled by JS/pages/statementsPage.js -->
-  <section data-page="goals" class="full-only desktop-only">
-    <!-- filled by JS/pages/goalsPage.js -->
-    <div class="page-head">
-      <h2>Goals</h2>
-      <button type="button" class="add-btn" id="goal-add">+ New goal</button>
-    </div>
-    <p class="hint">Every month, <b>baseline − what you really spent</b> in the goal's categories goes to the goal; a month over the
-      baseline takes some back. Goals sharing a category fill in queue order.</p>
-    <div id="goals-list" class="goals-list"></div>
-    <p id="goals-empty" class="chart-empty" hidden>No goals yet: add the next thing you want to earn by cutting back.</p>
-  </section>
 
-  <section data-page="statements" class="full-only desktop-only">
-    <div class="page-head"><h2>Statements</h2></div>
-    <div class="st-period-row">
-      <div class="chips" id="st-period">
-        <button type="button" class="ghost" data-value="this-month">This month</button>
-        <button type="button" class="ghost" data-value="last-month">Last month</button>
-        <button type="button" class="ghost" data-value="this-quarter">This quarter</button>
-        <button type="button" class="ghost" data-value="this-year">This year</button>
-        <button type="button" class="ghost" data-value="last-12-months">Last 12 months</button>
-        <button type="button" class="ghost" data-value="all">All time</button>
-      </div>
-      <div class="st-dates" id="st-custom">
-        <input type="date" id="st-from" aria-label="From"> – <input type="date" id="st-to" aria-label="To">
-      </div>
-    </div>
-    <p id="st-period-summary" class="hint small"></p>
 
-    <h3>Net worth bridge</h3>
-    <div class="panel">
-      <p class="chart-sub" id="st-bridge-summary"></p>
-      <div id="st-bridge-chart" class="waterfall-chart"></div>
-      <table class="st-bridge-table">
-        <tbody id="st-bridge-body"></tbody>
-      </table>
-      <p class="hint small">How the net worth at the start became the one at the end. <b>Investment results</b>: what your
-        investments' value changed beyond the money you put in or took out (market moves, fees included).
-        <b>Starting balances added</b>: money that
-        entered netto without a transaction, like a new account's opening balance or shares recorded without a payment.
-        Moving money between your own accounts changes nothing.</p>
-      <p id="st-bridge-note" class="hint small"></p>
-    </div>
 
-    <!-- filled by JS/pages/statementsPage.js (renderInvestmentReturns) -->
-    <h3>Investment returns</h3>
-    <div class="panel st-returns-panel">
-      <div class="cards liquidity-cards">
-        <div class="card">Gain<strong id="st-return-gain">…</strong><small id="st-return-gain-detail"></small></div>
-        <div class="card">Your return (money-weighted)<strong id="st-return-mwr">…</strong><small id="st-return-mwr-detail"></small></div>
-        <div class="card">The investments (time-weighted)<strong id="st-return-twr">…</strong><small id="st-return-twr-detail"></small></div>
-      </div>
-      <table class="st-returns-table" id="st-returns-table">
-        <thead><tr><th>Ticker</th><th>Start</th><th>Bought</th><th>Sold</th><th>End</th><th>Gain</th><th>Money-weighted</th><th>Time-weighted</th></tr></thead>
-        <tbody id="st-returns-body"></tbody>
-      </table>
-      <p id="st-returns-empty" class="hint small" hidden>No investments in this period.</p>
-      <p class="hint small"><b>Time-weighted</b> = how the investments did, whatever you put in or took out (what a fund
-        publishes). <b>Money-weighted</b> (XIRR) = how your money did, so it includes your timing: a big buy just before a
-        rise lifts it, one just before a fall drags it down. The difference between the two is roughly what your timing
-        added or cost. Fees are included in both; taxes in neither.</p>
-      <p id="st-returns-note" class="hint small"></p>
-    </div>
-
-    <h3>Income statement</h3>
-    <div class="insights-columns">
-      <div>
-        <table>
-          <thead><tr><th>Income</th><th>Amount</th><th>Share</th></tr></thead>
-          <tbody id="st-income-body"></tbody>
-          <tfoot><tr><td>Total income</td><td id="st-income-total"></td><td></td></tr></tfoot>
-        </table>
-      </div>
-      <div>
-        <table>
-          <thead><tr><th>Expenses</th><th>Amount</th><th>Share</th></tr></thead>
-          <tbody id="st-expenses-body"></tbody>
-          <tfoot><tr><td>Total expenses</td><td id="st-expenses-total"></td><td></td></tr></tfoot>
-        </table>
-      </div>
-    </div>
-    <p class="st-net-line">Net savings <strong id="st-net-savings"></strong> · savings rate <strong id="st-savings-rate"></strong></p>
-
-    <!-- filled by JS/pages/moneyFlows.js -->
-    <h3>Money flows</h3>
-    <div class="panel st-flows-panel">
-      <p id="st-flows-summary" class="chart-sub"></p>
-      <div id="st-flows-box" class="sankey-scroll">
-        <div id="st-flows-chart" class="sankey-chart"></div>
-      </div>
-      <p id="st-flows-readout" class="sankey-readout" aria-live="polite"></p>
-      <p id="st-flows-empty" class="chart-empty" hidden>No income or expenses in this period.</p>
-      <p class="hint small">Left: where the period's money came from. Right: where it went. <b>Into investments</b> is the cash
-        your accounts paid for trades minus what sales paid back; <b>left as savings</b> (or <b>taken from savings</b>) is what's
-        left over (or missing) after that. Categories under 3% of their side are grouped into "Other". Moving money between
-        your own accounts and reconciliations aren't income or spending, so they aren't here.</p>
-    </div>
-
-    <!-- filled by JS/pages/statementsPage.js (renderTaxEstimates) -->
-    <h3>Estimated taxes for the period <span class="estimate-badge">estimate</span></h3>
-    <table class="st-taxes-table">
-      <thead><tr><th>Tax</th><th>How it's estimated</th><th>Estimate</th></tr></thead>
-      <tbody id="st-taxes-body"></tbody>
-      <tfoot><tr><td>Total estimated</td><td></td><td id="st-taxes-total"></td></tr></tfoot>
-    </table>
-    <p id="st-taxes-note" class="hint small"></p>
-
-    <!-- filled by JS/pages/statementsPage.js (renderBudgetVsActual) -->
-    <h3>Budget vs actual</h3>
-    <table class="st-budget-table" id="st-budget-table">
-      <thead><tr><th>Category</th><th>Budget</th><th>Actual</th><th>Left / over</th><th>Used</th></tr></thead>
-      <tbody id="st-budget-body"></tbody>
-      <tfoot id="st-budget-foot"></tfoot>
-    </table>
-    <p id="st-budget-empty" class="hint small" hidden>No budgets in this period. Set them next to the expense categories on the <a href="#categories">Categories</a> page.</p>
-    <p id="st-budget-note" class="hint small"></p>
-
-    <h3>Balance sheet</h3>
-    <table class="st-balance-table">
-      <thead><tr><th>Account</th><th id="st-opening-head">Start</th><th id="st-closing-head">End</th><th>Change</th></tr></thead>
-      <tbody id="st-balance-body"></tbody>
-    </table>
-    <p class="hint small">Start = the end of the day before the period. Investments are valued at each day's closing
-      price (today: the live price). Personal-use assets at the value you gave them.</p>
-    <p id="st-deferred-tax-note" class="hint small"></p>
-  </section>
-
-  <!-- filled by JS/pages/forecastPage.js (numbers and chart) and JS/pages/forecastPlanEditor.js (phases, events, assumptions) -->
-  <section data-page="forecast" class="full-only desktop-only">
-    <div class="page-head">
-      <h2>Forecast</h2>
-      <div class="chips" id="fc-money-view" aria-label="Show amounts in">
-        <button type="button" class="ghost" data-value="real" title="What the amounts could buy at today's prices">Today's euros</button>
-        <button type="button" class="ghost" data-value="nominal" title="The euros of each future month">Future euros</button>
-      </div>
-    </div>
-
-    <div class="cards fc-key-numbers" id="fc-key-numbers"></div>
-    <div id="fc-warnings" class="fc-warnings"></div>
-
-    <div class="chart-head">
-      <h3>Net worth, real and forecast</h3>
-      <div class="chips" id="fc-years">
-        <button type="button" class="ghost" data-value="2">2Y</button>
-        <button type="button" class="ghost" data-value="5">5Y</button>
-        <button type="button" class="ghost" data-value="10">10Y</button>
-      </div>
-    </div>
-    <div class="panel">
-      <div id="fc-chart" class="line-chart stacked-area-chart fc-chart"></div>
-      <p class="chart-legend"><i class="swatch fc-cash"></i>Cash <i class="swatch fc-investments"></i>Investments
-        <i class="swatch fc-personal-use"></i>Personal use <i class="swatch total"></i>Net worth
-        <label class="fc-band-toggle"><input type="checkbox" id="fc-show-band" checked> <i class="swatch fc-band"></i><span id="fc-band-label">0% – 8% return</span></label></p>
-      <p class="hint small">Left of "today": what you really had, month by month. Right: the forecast from your phases,
-        events and assumptions below. The shaded band shows where net worth would be with a 0% or an 8% yearly return.</p>
-    </div>
-
-    <!-- filled by JS/pages/fireNumber.js -->
-    <h3>FIRE number</h3>
-    <div class="panel fc-fire-panel">
-      <div class="cards fc-fire-cards" id="fc-fire-cards"></div>
-      <label class="fc-slider"><span>Safe withdrawal rate <strong id="fc-fire-rate-value"></strong></span>
-        <input type="range" id="fc-fire-rate" min="0.02" max="0.06" step="0.0025"></label>
-      <div class="fc-slider"><span>Yearly expenses to cover</span>
-        <div class="chips" id="fc-fire-expenses">
-          <button type="button" class="ghost" data-value="last_phase" id="fc-fire-from-phase">Plan's last phase</button>
-          <button type="button" class="ghost" data-value="last_12_months" id="fc-fire-from-last-12">Last 12 months</button>
-        </div></div>
-      <p class="hint small">FIRE number = yearly expenses ÷ withdrawal rate: the money whose yearly withdrawals would cover them.
-        The US "4% rule" comes from US returns over 30-year retirements; for a European investor (lower past returns, more
-        fees and taxes, and an early retirement lasts longer than 30 years) 3–3,5% is the more careful choice.
-        Only cash and investments count towards it, not personal-use assets like the car. The dashed line on the chart is the
-        FIRE number (in future euros it rises with inflation).</p>
-    </div>
-
-    <h3>Assumptions</h3>
-    <div class="panel fc-assumptions">
-      <label class="fc-slider"><span>Yearly return on investments <strong id="fc-return-value"></strong></span>
-        <input type="range" id="fc-return" min="0" max="0.1" step="0.005"></label>
-      <label class="fc-slider"><span>Inflation <strong id="fc-inflation-value"></strong></span>
-        <input type="range" id="fc-inflation" min="0" max="0.06" step="0.005"></label>
-      <label class="fc-slider"><span>Personal-use assets lose a year <strong id="fc-depreciation-value"></strong></span>
-        <input type="range" id="fc-depreciation" min="0" max="0.3" step="0.01"></label>
-      <div class="fc-slider"><span>A month's savings go to</span>
-        <div class="chips" id="fc-savings-go-to">
-          <button type="button" class="ghost" data-value="cash">Cash</button>
-          <button type="button" class="ghost" data-value="investments">Investments</button>
-        </div></div>
-      <p class="hint small fc-assumptions-note">Phase amounts are in today's euros and rise with inflation each month (your rent and
-        your salary will both be more euros in five years). A month that costs more than it brings in always comes out of
-        cash; when cash would go below zero, investments are sold to cover it. Taxes on returns aren't included.</p>
-    </div>
-
-    <h3>Phases</h3>
-    <p class="hint">Each phase starts in its month and lasts until the next one starts; the first one also covers today.
-      Amounts are per month, in today's euros.</p>
-    <div id="fc-suggestion" class="panel fc-suggestion" hidden></div>
-    <table class="fc-phases-table">
-      <thead><tr><th>Name</th><th>From</th><th>Until</th><th>Income / month</th><th>Expenses / month</th><th>Saves / month</th><th></th></tr></thead>
-      <tbody id="fc-phases-body"></tbody>
-      <!-- the "add" row is the table's last row, so each field sits under its own column. A <form> can't wrap
-           a table row, so the fields join the (empty) form below the table with form="fc-phase-form" -->
-      <tfoot class="fc-add-row">
-        <tr>
-          <td><input form="fc-phase-form" name="name" placeholder="New phase" required aria-label="New phase name"></td>
-          <td><input form="fc-phase-form" name="from_month" type="month" placeholder="YYYY-MM" pattern="\d{4}-\d{2}" required aria-label="Starts in (YYYY-MM)"></td>
-          <td></td>
-          <td><input form="fc-phase-form" name="monthly_income" type="number" step="0.01" min="0" placeholder="0,00" aria-label="Income per month"></td>
-          <td><input form="fc-phase-form" name="monthly_expenses" type="number" step="0.01" min="0" placeholder="0,00" aria-label="Expenses per month"></td>
-          <td></td>
-          <td><button form="fc-phase-form">Add phase</button></td>
-        </tr>
-      </tfoot>
-    </table>
-    <form id="fc-phase-form"></form>
-
-    <h3>One-off events</h3>
-    <p class="hint">Money that comes or goes once: + for money in (selling the car), − for money out (a new laptop).
-      An event can sell a personal-use asset: its value then leaves the forecast that month, so it isn't counted twice.
-      Linked to Investments, the money only changes place: −5.000 moves cash into investments (where it grows), +5.000 sells investments back to cash.</p>
-    <table class="fc-events-table">
-      <thead><tr><th>Name</th><th>Month</th><th>Amount</th><th>Linked to</th><th></th></tr></thead>
-      <tbody id="fc-events-body"></tbody>
-      <!-- same as the phases: the "add" row's fields join the form below with form="fc-event-form" -->
-      <tfoot class="fc-add-row">
-        <tr>
-          <td><input form="fc-event-form" name="name" placeholder="New event" required aria-label="New event name"></td>
-          <td><input form="fc-event-form" name="month" type="month" placeholder="YYYY-MM" pattern="\d{4}-\d{2}" required aria-label="Month (YYYY-MM)"></td>
-          <td><input form="fc-event-form" name="amount" type="number" step="0.01" placeholder="+ in, − out" required aria-label="Amount"></td>
-          <td><select form="fc-event-form" name="linked_to" id="fc-event-link" aria-label="Linked to"></select></td>
-          <td><button form="fc-event-form">Add event</button></td>
-        </tr>
-      </tfoot>
-    </table>
-    <form id="fc-event-form"></form>
-    <p id="fc-error" class="dialog-error" role="alert"></p>
-  </section>
-
-  <!-- filled by JS/pages/yearInReviewPage.js -->
-  <section data-page="year" class="full-only desktop-only">
-    <div class="page-head">
-      <h2>Year in review</h2>
-      <div class="chips" id="yr-years" aria-label="Year"></div>
-    </div>
-    <p id="yr-period" class="hint yr-period"></p>
-    <div id="yr-cards" class="yr-cards"></div>
-  </section>
 
   <section data-page="settings">
     <div class="page-head"><h2>Settings</h2></div>
@@ -775,15 +430,8 @@
     <p class="setting-row">
       <span>Layout</span>
       <span id="layout-chips" class="chips option-chips layout-chips">
-        <button type="button" class="ghost" data-value="classic" title="The sidebar on the left">Classic</button>
-        <button type="button" class="ghost" data-value="pocket" title="Like a banking app: a grouped sidebar on the computer, a tab bar and a big + on the phone">Pocket</button>
-      </span>
-    </p>
-    <p class="setting-row phone-only-setting">
-      <span>On this phone</span>
-      <span id="phone-features-chips" class="chips option-chips">
-        <button type="button" class="ghost" data-value="core" title="Home, Transactions and Recurring, Insights (this month) and Categories, Assets, Investments and Settings: the rest is on the Mac">The essentials</button>
-        <button type="button" class="ghost" data-value="all" title="Every page, as on the Mac">Everything</button>
+        <button type="button" class="ghost" data-value="classic" title="A menu that slides in from the left">Classic</button>
+        <button type="button" class="ghost" data-value="pocket" title="Like a banking app: a tab bar and a big +">Pocket</button>
       </span>
     </p>
     <p class="setting-row">
@@ -802,51 +450,11 @@
         <button type="button" class="ghost" data-value="0">Never</button>
       </span>
     </p>
-    <!-- the rest of Settings, but the backups, stays on the computer (the phone shows only the core: see 31-phone.css) -->
-    <div class="desktop-only">
-    <!-- stored with your data (and in the JSON backup): JS/settings/reminderSettings.js -->
-    <div class="full-only">
-    <h3>Reminders and highlights</h3>
-    <div class="settings-numbers">
-      <label class="setting-number"><span>Reconcile cash, current accounts and vouchers every</span>
-        <span><input type="number" id="setting-reconcile-everyday" step="1" inputmode="numeric"> days</span></label>
-      <label class="setting-number"><span>Reconcile savings accounts every</span>
-        <span><input type="number" id="setting-reconcile-savings" step="1" inputmode="numeric"> days</span></label>
-      <label class="setting-number"><span>A category is "running hot" above its usual by</span>
-        <span><input type="number" id="setting-trend-share" step="5" inputmode="numeric"> %</span></label>
-      <label class="setting-number"><span>…and by at least</span>
-        <span><input type="number" id="setting-trend-euros" step="5" inputmode="decimal"> €</span></label>
-    </div>
-    <p class="hint small">0 days = no reminders for those accounts.</p>
-    </div>
-    <!-- JS/pages/monthWrapUp.js -->
-    <h3>Month wrap-ups</h3>
-    <p class="setting-row wrap-up-picker">
-      <select id="wrap-up-month" aria-label="Month"></select>
-      <button type="button" id="wrap-up-show" class="ghost">Show</button>
-      <span id="wrap-up-none" class="hint small" hidden>The first one is ready on the 1st of next month.</span>
-    </p>
-    <div id="wrap-up-again"></div>
-    <p><button id="refreshToggle">Auto Refresh: OFF</button></p>
-    </div>
-    <!-- backups: the Mac's (server-only) or the PWA's (browser-only), JS/settings/backupSettings.js.
-         Outside desktop-only: the phone keeps them even with only the essentials -->
-    <div class="server-only">
-    <p class="backup-buttons">
-      <a class="button" href="/export" download>Download backup (JSON)</a>
-      <button type="button" id="open-backups" class="ghost">Open backups folder</button>
-    </p>
-    <p id="backup-status" class="hint small"></p>
-    <label class="check-field backup-offsite"><input type="checkbox" id="backup-offsite-toggle">
-      <span>Also keep a copy of each daily backup in iCloud Drive (folder "<span class="full-only">netto backups</span><span class="light-only">netto light backups</span>"), so losing this Mac doesn't lose the data</span></label>
-    <p id="backup-offsite-status" class="hint small"></p>
-    </div>
-    <div class="browser-only">
+    <!-- backups: JS/settings/backupSettings.js -->
     <p class="hint small">Your data is kept only on this device. Save a backup now and then: on an iPhone choose
       <b>Save to Files → iCloud Drive</b> (it remembers the folder next time). On Android it goes in <b>Downloads</b> (My Files).</p>
     <p class="backup-buttons"><button type="button" id="save-backup">Save backup…</button></p>
     <p id="backup-device-status" class="hint small"></p>
-    </div>
     <!-- a label, not a button that clicks a hidden input: Safari can ignore a script's click on a hidden file input -->
     <p>
       <label class="file-button" for="importFile">Restore backup (JSON)…</label>
@@ -902,7 +510,7 @@
       <div class="category-chips" id="tx-category-chips" role="radiogroup" aria-label="Most used categories" hidden></div>
       <label class="form-row"><span class="form-label">Category</span><select name="category_id" id="tx-category"><option value="">— no category —</option></select></label>
       <!-- incomes only: a refund names the expense category it pays back, and comes off that category's spending -->
-      <label class="form-row" id="tx-refund-row" hidden title="A refund (a friend paying back their share of a dinner) comes off what you spent in this category: in your goals, budgets and totals it's less spending, not income">
+      <label class="form-row" id="tx-refund-row" hidden title="A refund (a friend paying back their share of a dinner) comes off what you spent in this category: in your budgets and totals it's less spending, not income">
         <span class="form-label">Pays back</span><select name="refund_category_id" id="tx-refund-category" aria-label="Pays back an expense category"></select></label>
       <label class="form-row"><input name="description" placeholder="Description" aria-label="Description" list="description-suggestions" autocomplete="off"></label>
     </div>
@@ -989,29 +597,6 @@
 <!-- after a quick add: Undo / Change (JS/pages/quickAdd.js) -->
 <div id="quick-add-toast" class="quick-add-toast" role="status" hidden></div>
 
-<dialog id="goal-dialog">
-  <!-- adding a goal, or editing one: openGoalEditor() in JS/dialogs/goalDialog.js -->
-  <h3 id="goal-title">New goal</h3>
-  <form id="goal-form">
-    <label class="field wide"><span>What it's for</span>
-      <input name="name" maxlength="60" required></label>
-    <label class="field"><span>Target (€)</span>
-      <input name="target" type="number" step="0.01" min="0.01" placeholder="1300" required></label>
-    <label class="field"><span>Counts from</span>
-      <input name="start_date" type="date" required></label>
-    <div class="field wide"><span>Cut back on (and what each normally costs a month)</span>
-      <div id="goal-categories" class="goal-category-list"></div>
-      <small id="goal-baseline-note" class="hint"></small>
-    </div>
-    <p id="goal-preview" class="trade-total"></p>
-    <p id="goal-error" class="dialog-error" role="alert"></p>
-    <div class="actions">
-      <button type="button" id="goal-delete" class="danger" hidden>Delete</button>
-      <button type="button" class="ghost" data-close>Cancel</button>
-      <button id="goal-submit">Add goal</button>
-    </div>
-  </form>
-</dialog>
 
 <dialog id="category-look-dialog" class="category-look-dialog">
   <!-- a category's icon and colour, for one in the list or the one being added: JS/dialogs/categoryLookDialog.js -->

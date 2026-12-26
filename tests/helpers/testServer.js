@@ -1,15 +1,15 @@
 /* A REAL API SERVER FOR THE TESTS, on the in-memory database.
- * The tests talk to it over HTTP exactly like the frontend does, so the routes, the validation and the
- * database triggers are all tested together. backend/server/app.js isn't used: it also starts the window
- * sessions, live reload and daily backups, which tests don't want. Only the API router is mounted.
+ * The tests talk to it over HTTP exactly like the frontend does with messages, so the routes, the validation and the
+ * database triggers are all tested together. The app itself has no server (pwa/browserBackend/apiWorker.js
+ * answers the page's calls with this same router): Express is here only for the tests.
  *
- * Port 0 lets the system pick any free port, so the tests never clash with a running `npm start`.
+ * Port 0 lets the system pick any free port, so nothing else running can clash with it.
  */
 
 const express = require("express");
 const apiRouter = require("../../backend/server/routes/apiRouter.js");
 
-// Starts the server. Returns { callApi, stopServer, baseUrl }.
+// Starts the server. Returns { callApi, stopServer }.
 //   callApi(method, path, body) -> { status, body }   (body already parsed from JSON)
 async function startTestServer() {
   const app = express();
@@ -37,7 +37,7 @@ async function startTestServer() {
     return new Promise((resolve) => server.close(resolve));
   }
 
-  return { callApi, stopServer, baseUrl }; // baseUrl: for answers that aren't JSON (GET /edition.js)
+  return { callApi, stopServer };
 }
 
 module.exports = { startTestServer };

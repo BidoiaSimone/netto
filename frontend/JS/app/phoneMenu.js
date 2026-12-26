@@ -1,15 +1,14 @@
-// ---- phones: the sidebar as a menu that slides in, and the bar at the top ----
-// On a narrow screen (31-phone.css) the sidebar is hidden off the left edge. The ☰ button slides it in; picking a
+// ---- the menu that slides in (Classic), and the bar at the top ----
+// The menu (#sidebar, 31-phone.css) is hidden off the left edge. The ☰ button slides it in; picking a
 // page, tapping outside it, swiping it to the left or Escape closes it again. The bar at the top shows the
 // page's name and an eye button for Hide amounts (the same switch as the one in the sidebar). Pocket's Settings
 // button there opens Settings, and tapping it again closes it.
-// Tapping the page's name reloads the app: the newest version of netto and fresh data, like ⌘R on the Mac. So does
+// Tapping the page's name reloads the app: the newest version of netto and fresh data. So does
 // pulling the page down from its top and letting go (pull to refresh, like iOS apps), which also works when Pocket
 // keeps the name hidden under the large title.
 
 import { elementById } from "../core/domHelpers.js";
 import { setPrivacyMode, isPrivacyModeOn } from "../settings/privacyMode.js";
-import { isPhoneScreen } from "../core/phoneFeatures.js";
 import { t } from "../core/i18n.js";
 
 const SWIPE_TO_CLOSE_PIXELS = 60;
@@ -78,7 +77,7 @@ function initializePullToReload() {
   const reset = () => { startY = null; pulled = 0; indicator.className = ""; indicator.style.removeProperty("--pull"); };
 
   window.addEventListener("touchstart", (event) => {
-    const canStart = isPhoneScreen() && window.scrollY <= 0 && event.touches.length === 1 && !document.querySelector("dialog[open]")
+    const canStart = window.scrollY <= 0 && event.touches.length === 1 && !document.querySelector("dialog[open]")
       && !isMenuOpen();
     startY = canStart ? event.touches[0].clientY : null;
   }, { passive: true });

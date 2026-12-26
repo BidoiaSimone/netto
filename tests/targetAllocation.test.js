@@ -150,7 +150,7 @@ test("the drift threshold is a setting: validated, stored, and returned with the
   assert.equal(saved.values.allocation_drift_threshold_points, 3.5);
   assert.equal((await call("GET", "/investments/allocation")).drift_threshold_points, 3.5);
   const { values, definitions } = await call("GET", "/settings");
-  assert.equal(values.trend_highlight_share, definitions.trend_highlight_share.default, "the others keep their defaults");
+  assert.equal(values.reconcile_every_days_everyday, definitions.reconcile_every_days_everyday.default, "the others keep their defaults");
 });
 
 test("targets and settings travel in the JSON backup; an older backup has neither", async () => {

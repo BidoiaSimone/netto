@@ -50,15 +50,6 @@ test("counting less is a One-off expense, counting more an income, and the categ
   assert.equal(balanceOfCash(), 9250);
 });
 
-test("Statements count them as expenses and income, and the bridge still adds up", async () => {
-  const today = getTodayAsLocalDate();
-  const { body } = await callApi("GET", `/statements?from=${today}&to=${today}`);
-  const row = (rows, name) => rows.find((categoryRow) => categoryRow.name === name)?.total;
-  assert.equal(row(body.income_statement.expenses, "Unrecorded spending"), 12.5);
-  assert.equal(row(body.income_statement.income, "Unrecorded income"), 5);
-  assert.equal(body.bridge.unexplained, 0);
-});
-
 test("only the details of a reconciliation change: a category of the other kind is refused", async () => {
   const spending = db.prepare(`SELECT id, amount FROM transactions WHERE is_reconciliation = 1 AND type = 'expense' ORDER BY id`).get();
   const refused = await callApi("PUT", `/transactions/${spending.id}`, { category_id: ids.Salary });

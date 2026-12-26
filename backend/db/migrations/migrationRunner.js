@@ -14,20 +14,19 @@
  */
 
 const { allMigrationsInOrder, LATEST_DATABASE_VERSION } = require("./allMigrationsInOrder.js");
-const { BACKUPS_DIRECTORY } = require("../../config/projectPaths.js");
-const { saveCopyBeforeMigrating } = require("./copyBeforeMigrating.js"); // the PWA has its own (pwa/build.mjs)
+const { saveCopyBeforeMigrating } = require("./copyBeforeMigrating.js");
 
 // Runs the migrations this database hasn't had yet. Before touching a database that already
-// has data, a copy is saved in backend/db/backups/ so an upgrade can always be undone by hand.
-function runPendingMigrations(db, { backupDirectory = BACKUPS_DIRECTORY } = {}) {
+// has data, a copy is saved next to it so an upgrade can always be undone by hand.
+function runPendingMigrations(db) {
   const currentVersion = db.pragma("user_version", { simple: true });
   if (currentVersion > LATEST_DATABASE_VERSION) {
-    throw new Error(`money.db is at version ${currentVersion}, but this code only knows up to ${LATEST_DATABASE_VERSION}. Update the code (git pull).`);
+    throw new Error(`money.db is at version ${currentVersion}, but this code only knows up to ${LATEST_DATABASE_VERSION}. Update netto.`);
   }
   if (currentVersion === LATEST_DATABASE_VERSION) return;
 
   if (databaseHasTables(db) && db.name !== ":memory:") {
-    saveCopyBeforeMigrating(db, currentVersion, LATEST_DATABASE_VERSION, backupDirectory);
+    saveCopyBeforeMigrating(db, currentVersion, LATEST_DATABASE_VERSION);
   }
 
   // Rebuilding tables means dropping tables that others reference, which the foreign key

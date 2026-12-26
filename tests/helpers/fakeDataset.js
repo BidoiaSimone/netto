@@ -46,8 +46,7 @@ async function buildFakeDataset(callApi, db) {
     car: await addAccount("Car", "asset", 12000),
     oldCard: await addAccount("Old card", "bank", 0),
   };
-  // The API always opens an account today. A real database has accounts opened over many months, and
-  // the Statements count an account's opening balance as "starting balance added" on the day it starts,
+  // The API always opens an account today. A real database has accounts opened over many months,
   // so the open dates are spread out here (open_date is a plain column: no trigger depends on it).
   const setOpenDate = db.prepare(`UPDATE accounts SET open_date = ? WHERE id = ?`);
   setOpenDate.run("2025-01-01", accountIds.currentAccount);

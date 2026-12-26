@@ -1,11 +1,10 @@
-/* NETTO'S BACKEND IN THE BROWSER: the Web Worker the PWA's page sends its API calls to
- * Instead of `fetch("/transactions")` to the Express server, the page posts { id, method, path, body } here
+/* NETTO'S BACKEND: the Web Worker the page sends its API calls to
+ * There is no server: the page posts { id, method, path, body } here
  * (frontend/JS/core/localApi.js) and gets back { id, status, headers, body }. The routes, services, validation and
  * migrations are backend/ itself, bundled by pwa/build.mjs with these stand-ins:
  *   better-sqlite3 -> betterSqlite3OverWasm.js   (SQLite compiled to WebAssembly, the file kept in OPFS)
  *   express        -> expressRouterInTheBrowser.js
  *   yahoo-finance2 -> yahooFinanceThroughPriceProxy.js (the Cloudflare Worker)
- *   fs, path, os, chalk, config/projectPaths.js -> standIns/
  *
  * Where the data lives: money.db in this site's Origin Private File System, through SQLite's "opfs-sahpool"
  * storage, which only works in a worker like this one. A browser without it gets a database in memory and the
@@ -14,7 +13,7 @@
 
 import sqlite3InitModule from "@sqlite.org/sqlite-wasm";
 import { useSqliteWasm } from "./betterSqlite3OverWasm.js";
-import { useDatabasePool } from "./standIns/copyBeforeMigrating.js";
+import { useDatabasePool } from "../../backend/db/migrations/copyBeforeMigrating.js";
 
 const DATABASE_FILE = "/money.db";
 

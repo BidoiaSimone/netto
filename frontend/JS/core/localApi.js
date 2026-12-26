@@ -1,7 +1,7 @@
-// ---- the API without a server (the PWA) ----
-// In the PWA there's no Express server: netto's backend runs in a Web Worker on this device (pwa/browserBackend/
+// ---- the API without a server ----
+// netto's backend runs in a Web Worker on this device (pwa/browserBackend/
 // apiWorker.js), with the database in the browser's own storage. callApi (core/apiClient.js) sends each request here
-// instead of fetch(), and gets back the same { status, body } the server would have answered.
+// and gets back { status, headers, body }, like an HTTP answer.
 
 import { t } from "./i18n.js";
 

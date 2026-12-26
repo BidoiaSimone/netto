@@ -11,7 +11,6 @@ const { startTestServer } = require("./helpers/testServer.js");
 const { buildFakeDataset, callApiExpectingSuccess } = require("./helpers/fakeDataset.js");
 const { ACCOUNT_KINDS } = require("../backend/config/accountKinds.js");
 const { FAKE_CURRENT_PRICE_BY_TICKER } = require("./helpers/fakeYahooFinanceMarketData.js");
-const { buildFinancialStatements } = require("../backend/server/services/financialStatements.js");
 const { getTodayAsLocalDate } = require("../backend/server/utils/localDates.js");
 
 const db = openTestDatabase();
@@ -94,11 +93,3 @@ test("a live price is kept as the last known one", async () => {
   assert.ok(kept.includes("VWCE.MI"), `kept: ${kept.join(", ")}`);
 });
 
-test("today's balance sheet closes at the same net worth as /net-worth", async () => {
-  const today = getTodayAsLocalDate();
-  const netWorth = await call("GET", "/net-worth");
-  const statements = await buildFinancialStatements(today, today);
-  // the Statements round each holding's value to the cent, the net worth doesn't: one cent per ticker at most
-  assert.ok(Math.abs(toCents(statements.balance_sheet.closing) - toCents(netWorth.net_worth)) <= 2,
-    `balance sheet ${statements.balance_sheet.closing} vs net worth ${netWorth.net_worth}`);
-});

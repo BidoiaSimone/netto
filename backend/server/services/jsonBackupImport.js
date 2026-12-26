@@ -11,6 +11,9 @@
  * no investment targets and no stored settings: the import then has no targets, and the settings keep their defaults.
  * Backups from before version 17 have no goals: the import then has none. Before version 22 no income is linked to a goal.
  *
+ * Goals and the forecast plan have no page in netto any more (removed Dec 2026), but their data is still kept:
+ * exported, imported and never deleted by an upgrade.
+ *
  * Everything happens in one database transaction: on any bad row the old data stays untouched.
  */
 
@@ -22,7 +25,7 @@ const { getTodayAsLocalDate } = require("../utils/localDates.js");
 const { rebuildHoldingFromTrades } = require("./holdingsCalculator.js");
 const { assignCategoryKindsFromUsage } = require("../../db/migrations/008-category-kinds.js");
 const { convertReconciliationAdjustments } = require("../../db/migrations/024-reconciliations-are-income-and-spending.js");
-const { APP_SETTING_DEFINITIONS } = require("../../config/appSettings.js");
+const { APP_SETTING_DEFINITIONS, RETIRED_SETTING_KEYS } = require("../../config/appSettings.js");
 
 const OPENING_POSITION_NOTE = "Opening position (bought before trades were recorded)";
 
@@ -204,7 +207,7 @@ function importForecastPlan(backupData) {
 function importTargetsAndSettings(backupData) {
   for (const target of backupData.investment_targets ?? []) insertInvestmentTarget.run(pickColumns(target, ["ticker", "target_basis_points"]));
   for (const setting of backupData.app_settings ?? []) {
-    if (setting.key in APP_SETTING_DEFINITIONS || setting.key === INVESTMENT_APPS_KEY) insertAppSetting.run(pickColumns(setting, ["key", "value"]));
+    if (setting.key in APP_SETTING_DEFINITIONS || RETIRED_SETTING_KEYS.includes(setting.key) || setting.key === INVESTMENT_APPS_KEY) insertAppSetting.run(pickColumns(setting, ["key", "value"]));
   }
 }
 

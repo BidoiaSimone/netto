@@ -1,10 +1,8 @@
-// ---- Settings > Theme (dark, light, or system = follow macOS), Settings > Color (the accent)
-//      Settings > Layout (classic or pocket: the same pages, arranged and drawn differently)
-//      and, on a phone, Settings > On this phone (the essentials or everything: core/phoneFeatures.js) ----
+// ---- Settings > Theme (dark, light, or system = follow the phone), Settings > Color (the accent)
+//      Settings > Layout (classic or pocket: the same pages, arranged and drawn differently) ----
 // The first paint is handled by themeBeforeFirstPaint.js in Home.html's <head>; this keeps it in sync.
 
 import { elementById, highlightSelectedChip } from "../core/domHelpers.js";
-import { setPhoneFeatures } from "../core/phoneFeatures.js";
 import { readStored, writeStored } from "../core/deviceStorage.js";
 
 const systemPrefersLightTheme = matchMedia("(prefers-color-scheme: light)");
@@ -47,7 +45,7 @@ export function initializeThemeAndAccentColor() {
     writeStored("theme", themeSetting);
     applyTheme();
   });
-  systemPrefersLightTheme.addEventListener("change", () => { if (themeSetting === "system") applyTheme(); }); // macOS switched
+  systemPrefersLightTheme.addEventListener("change", () => { if (themeSetting === "system") applyTheme(); }); // the phone switched
 
   elementById("accent-chips").addEventListener("click", (event) => {
     const chip = event.target.closest("button[data-value]");
@@ -65,14 +63,6 @@ export function initializeThemeAndAccentColor() {
     applyLayout();
     window.dispatchEvent(new Event("resize")); // charts sized to their box draw again at the new size
   });
-
-  elementById("phone-features-chips").addEventListener("click", (event) => {
-    const chip = event.target.closest("button[data-value]");
-    if (!chip) return;
-    setPhoneFeatures(chip.dataset.value);
-    highlightSelectedChip(elementById("phone-features-chips"), chip.dataset.value);
-  });
-  highlightSelectedChip(elementById("phone-features-chips"), document.documentElement.dataset.phoneFeatures);
 
   applyTheme();
   applyAccentColor();

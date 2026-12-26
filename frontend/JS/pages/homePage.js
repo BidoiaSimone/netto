@@ -10,7 +10,6 @@ import { appState } from "../core/appState.js";
 import { createSignedAmountCell, createTransactionIcon, describeDay, describeMovementRoute } from "../core/transactionDisplay.js";
 import { updateReconcileDifferences } from "./assetsPage.js";
 import { makeRowsOpenTransactionEditor } from "../dialogs/transactionDialog.js";
-import { renderLiquidityInsights } from "./liquidityInsights.js";
 import { t, dateLocale } from "../core/i18n.js";
 
 const NUMBER_OF_LATEST_TRANSACTIONS = 5;
@@ -23,7 +22,6 @@ export async function loadNetWorth() {
   for (const elementId of ["net-worth-value", "h-net"]) animateEuroAmount(elementById(elementId), netWorth.net_worth);
   renderNetWorthGroups(splitNetWorthIntoGroups(netWorth));
   updateReconcileDifferences(); // its summary shows the net worth after reconciling
-  renderLiquidityInsights();    // Insights > Liquidity
   const failedTickers = netWorth.failed_tickers ?? [];
   const lastKnownNote = describeLastKnownPrices(netWorth.last_known_prices ?? []);
   const priceNote = elementById("inv-price-note");

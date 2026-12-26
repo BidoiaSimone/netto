@@ -31,8 +31,6 @@ td input.allocation-target-input { width: 78px; text-align: right; }
 .allocation-buy-amount { font-weight: 700; color: var(--accent-2); font-variant-numeric: tabular-nums; text-align: right; }
 .allocation-buy-detail { color: var(--muted); font-size: 13px; }
 
-@media (max-width: 700px) {
-    .allocation-buy { grid-template-columns: 1fr auto; }
-    .allocation-buy-detail { grid-column: 1 / -1; }
-    td input.allocation-target-input, .allocation-threshold input, .allocation-add-form input { font-size: 16px; }
-}
+.allocation-buy { grid-template-columns: 1fr auto; }
+.allocation-buy-detail { grid-column: 1 / -1; }
+td input.allocation-target-input, .allocation-threshold input, .allocation-add-form input { font-size: 16px; }

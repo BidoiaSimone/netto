@@ -9,7 +9,6 @@
 // before its name opens the picker (dialogs/categoryLookDialog.js). PUT /categories/:id/look
 // The "Add" forms have the same button; it starts with a guess from the name typed (core/categoryIcons.js).
 // The category lists also feed the transaction and recurring forms and the category filter.
-// netto light has no budgets and no projections, so its expense list has neither column (core/edition.js).
 
 import { elementById, createElement, fillTableBody, hideAmountFieldWhenAmountsHidden } from "../core/domHelpers.js";
 import { formatCount, euroFormatter } from "../core/formatting.js";
@@ -18,7 +17,6 @@ import { appState } from "../core/appState.js";
 import { runThenReloadAllData } from "../core/dataRefresh.js";
 import { fillCategoryPicker, fillCategoryFilter } from "../core/categoryPickers.js";
 import { renderMonthProjection } from "./monthProjection.js";
-import { isLightEdition } from "../core/edition.js";
 import { renderTransactionsPage } from "./transactionsPage.js";
 import { createCategoryIcon, guessCategoryLook } from "../core/categoryIcons.js";
 import { openCategoryLookPicker } from "../dialogs/categoryLookDialog.js";
@@ -28,8 +26,6 @@ import { renderInsightsPage } from "./insightsPage.js";
 import { renderQuickAdd } from "./quickAdd.js";
 import { renderRecurringPage } from "./recurringPage.js";
 import { redrawBudgetProgress } from "./budgetProgress.js";
-import { renderCategoryTrends } from "./categoryTrends.js";
-import { renderGoalsPage } from "./goalsPage.js";
 import { t, tp } from "../core/i18n.js";
 
 const CATEGORY_KINDS = ["expense", "income"];
@@ -44,16 +40,12 @@ export async function loadCategories() {
   renderInsightsPage();
   renderQuickAdd();
   if (appState.recurringTransactions.length) renderRecurringPage(); // before they load, it would say "none yet"
-  if (!isLightEdition) {
-    redrawBudgetProgress();
-    renderCategoryTrends();
-    renderGoalsPage();
-  }
+  redrawBudgetProgress();
   fillCategoryPicker(elementById("tx-category"), elementById("tx-type").value);
   renderTransactionCategoryChips();
   fillCategoryPicker(elementById("rec-category"), elementById("rec-type").value);
   fillCategoryFilter();
-  if (!isLightEdition) renderMonthProjection(); // it needs to know which categories are one-off
+  renderMonthProjection(); // it needs to know which categories are one-off
 }
 
 function renderCategoriesPage() {
@@ -65,12 +57,12 @@ function renderCategoriesPage() {
     const categoriesOfKind = appState.categories.filter((category) => category.kind === kind);
     fillTableBody(tableBodyIdForKind(kind), categoriesOfKind, (category) => [
       createNameCell(category),
-      ...(kind === "expense" && !isLightEdition ? [createBudgetInput(category), createSpendingPacePicker(category)] : []),
+      ...(kind === "expense" ? [createBudgetInput(category), createSpendingPacePicker(category)] : []),
       createUseCell(category),
       createCategoryActions(category),
     ]);
   }
-  if (!isLightEdition) renderBudgetsTotal();
+  renderBudgetsTotal();
 }
 
 // "Budgets: 1.250,00 € a month across 4 categories"
